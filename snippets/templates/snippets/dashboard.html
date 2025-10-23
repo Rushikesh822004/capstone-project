@@ -1,0 +1,113 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}Dashboard - Code Snippet Repository{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-home"></i> My Code Snippets
+            <a href="{% url 'add_snippet' %}" class="btn btn-primary float-end">
+                <i class="fas fa-plus"></i> Add New Snippet
+            </a>
+        </h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" name="search" class="form-control" placeholder="Search by title, description, or tags..." value="{{ search_query }}">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="language" class="form-select">
+                            <option value="">All Languages</option>
+                            {% for lang_code, lang_name in all_languages %}
+                                <option value="{{ lang_code }}" {% if language_filter == lang_code %}selected{% endif %}>
+                                    {{ lang_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" name="tag" class="form-control" placeholder="Filter by tag..." value="{{ tag_filter }}">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% if snippets %}
+        {% for snippet in snippets %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card snippet-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-file-code"></i> {{ snippet.title }}
+                    </h5>
+                    <h6 class="card-subtitle mb-2 text-muted">
+                        <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
+                        {% if snippet.is_public %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-share-alt"></i> Public
+                            </span>
+                        {% endif %}
+                    </h6>
+                    
+                    {% if snippet.description %}
+                        <p class="card-text small">{{ snippet.description|truncatewords:15 }}</p>
+                    {% endif %}
+                    
+                    {% if snippet.tags %}
+                        <div class="mb-2">
+                            {% for tag in snippet.get_tags_list %}
+                                <span class="badge bg-secondary tag-badge">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <p class="card-text">
+                        <small class="text-muted">
+                            <i class="far fa-clock"></i> {{ snippet.created_at|date:"M d, Y" }}
+                        </small>
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="btn-group w-100" role="group">
+                        <a href="{% url 'view_snippet' snippet.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                        <a href="{% url 'edit_snippet' snippet.pk %}" class="btn btn-sm btn-outline-warning">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'download_snippet' snippet.pk %}" class="btn btn-sm btn-outline-success">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        <a href="{% url 'delete_snippet' snippet.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <h4><i class="fas fa-info-circle"></i> No snippets found</h4>
+                <p>You haven't created any code snippets yet. <a href="{% url 'add_snippet' %}">Add your first snippet</a> to get started!</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

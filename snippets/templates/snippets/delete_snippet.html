@@ -1,0 +1,48 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}Delete {{ snippet.title }} - Code Snippet Repository{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Confirm Deletion</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-circle"></i> 
+                    <strong>Warning!</strong> This action cannot be undone.
+                </div>
+                
+                <p class="mb-3">Are you sure you want to delete this code snippet?</p>
+                
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ snippet.title }}</h5>
+                        <p class="card-text">
+                            <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
+                        </p>
+                        {% if snippet.description %}
+                            <p class="card-text">{{ snippet.description|truncatewords:30 }}</p>
+                        {% endif %}
+                        <p class="card-text">
+                            <small class="text-muted">Created: {{ snippet.created_at|date:"F d, Y" }}</small>
+                        </p>
+                    </div>
+                </div>
+                
+                <form method="post" class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    {% csrf_token %}
+                    <a href="{% url 'view_snippet' snippet.pk %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Yes, Delete Snippet
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

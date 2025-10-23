@@ -1,0 +1,96 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}{{ snippet.title }} - Code Snippet Repository{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-10 mx-auto">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-file-code"></i> {{ snippet.title }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <strong><i class="fas fa-code"></i> Language:</strong> 
+                            <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
+                        </p>
+                        <p class="mb-2">
+                            <strong><i class="far fa-clock"></i> Created:</strong> 
+                            {{ snippet.created_at|date:"F d, Y \a\t h:i A" }}
+                        </p>
+                        <p class="mb-2">
+                            <strong><i class="fas fa-edit"></i> Last Updated:</strong> 
+                            {{ snippet.updated_at|date:"F d, Y \a\t h:i A" }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        {% if snippet.tags %}
+                        <p class="mb-2"><strong><i class="fas fa-tags"></i> Tags:</strong></p>
+                        <div class="mb-2">
+                            {% for tag in snippet.get_tags_list %}
+                                <span class="badge bg-secondary tag-badge">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        {% if snippet.is_public %}
+                        <p class="mb-2">
+                            <strong><i class="fas fa-share-alt"></i> Share Link:</strong>
+                        </p>
+                        <div class="input-group mb-2">
+                            <input type="text" class="form-control" id="shareLink" value="{{ request.scheme }}://{{ request.get_host }}{% url 'share_snippet' snippet.share_token %}" readonly>
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyShareLink()">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if snippet.description %}
+                <div class="mb-3">
+                    <strong><i class="fas fa-align-left"></i> Description:</strong>
+                    <p class="mt-2">{{ snippet.description }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <strong><i class="fas fa-code"></i> Code:</strong>
+                    <div class="code-block mt-2">
+                        <pre><code class="language-{{ snippet.language }}">{{ snippet.code }}</code></pre>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                    <a href="{% url 'download_snippet' snippet.pk %}" class="btn btn-success">
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                    <a href="{% url 'edit_snippet' snippet.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{% url 'delete_snippet' snippet.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyShareLink() {
+    var copyText = document.getElementById("shareLink");
+    copyText.select();
+    copyText.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(copyText.value);
+    alert("Share link copied to clipboard!");
+}
+</script>
+{% endblock %}

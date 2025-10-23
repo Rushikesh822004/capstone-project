@@ -1,0 +1,87 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}Home - Code Snippet Repository{% endblock %}
+
+{% block content %}
+<div class="row align-items-center" style="min-height: 60vh;">
+    <div class="col-lg-8 mx-auto text-center">
+        <h1 class="display-3 fw-bold mb-4">
+            <i class="fas fa-code text-primary"></i> Code Snippet Repository
+        </h1>
+        <p class="lead mb-5">
+            Store, organize, and share your reusable code snippets securely. 
+            Access your personal code notebook from anywhere with built-in syntax highlighting.
+        </p>
+        
+        <div class="row mb-5">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-primary">
+                    <div class="card-body text-center">
+                        <i class="fas fa-save fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Store Snippets</h5>
+                        <p class="card-text">Save your code snippets with title, description, and tags for easy organization.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-success">
+                    <div class="card-body text-center">
+                        <i class="fas fa-search fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Search & Filter</h5>
+                        <p class="card-text">Quickly find snippets by title, tag, or programming language.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 border-warning">
+                    <div class="card-body text-center">
+                        <i class="fas fa-share-alt fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Share & Download</h5>
+                        <p class="card-text">Share snippets via public links or download them as files.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if not user.is_authenticated %}
+        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5">
+                <i class="fas fa-user-plus"></i> Get Started
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-5">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+        </div>
+        {% else %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-5">
+            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-lg-10 mx-auto">
+        <h3 class="text-center mb-4">Supported Languages</h3>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <span class="badge bg-secondary">Python</span>
+            <span class="badge bg-secondary">JavaScript</span>
+            <span class="badge bg-secondary">Java</span>
+            <span class="badge bg-secondary">C++</span>
+            <span class="badge bg-secondary">C</span>
+            <span class="badge bg-secondary">C#</span>
+            <span class="badge bg-secondary">PHP</span>
+            <span class="badge bg-secondary">Ruby</span>
+            <span class="badge bg-secondary">Go</span>
+            <span class="badge bg-secondary">Swift</span>
+            <span class="badge bg-secondary">Kotlin</span>
+            <span class="badge bg-secondary">Rust</span>
+            <span class="badge bg-secondary">SQL</span>
+            <span class="badge bg-secondary">HTML</span>
+            <span class="badge bg-secondary">CSS</span>
+            <span class="badge bg-secondary">TypeScript</span>
+            <span class="badge bg-secondary">And more...</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
