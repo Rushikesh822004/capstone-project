@@ -3,30 +3,47 @@ from django.contrib.auth.models import User
 from django.utils import timezone
 import uuid
 
+
 class CodeSnippet(models.Model):
     LANGUAGE_CHOICES = [
-        ('python', 'Python'),
-        ('javascript', 'JavaScript'),
-        ('java', 'Java'),
-        ('cpp', 'C++'),
-        ('c', 'C'),
-        ('csharp', 'C#'),
-        ('php', 'PHP'),
-        ('ruby', 'Ruby'),
-        ('go', 'Go'),
-        ('swift', 'Swift'),
-        ('kotlin', 'Kotlin'),
-        ('rust', 'Rust'),
-        ('sql', 'SQL'),
-        ('html', 'HTML'),
-        ('css', 'CSS'),
-        ('typescript', 'TypeScript'),
-        ('bash', 'Bash/Shell'),
-        ('r', 'R'),
-        ('matlab', 'MATLAB'),
-        ('other', 'Other'),
+        ("markup", "HTML / XML"),
+        ("css", "CSS"),
+        ("javascript", "JavaScript"),
+        ("typescript", "TypeScript"),
+        ("jsx", "JSX"),
+        ("tsx", "TSX"),
+        ("python", "Python"),
+        ("java", "Java"),
+        ("c", "C"),
+        ("cpp", "C++"),
+        ("csharp", "C#"),
+        ("objectivec", "Objective-C"),
+        ("go", "Go"),
+        ("rust", "Rust"),
+        ("sql", "SQL"),
+        ("json", "JSON"),
+        ("bash", "Bash"),
+        ("shell", "Shell"),
+        ("sh", "sh"),
+        ("markdown", "Markdown"),
+        ("ruby", "Ruby"),
+        ("php", "PHP"),
+        ("kotlin", "Kotlin"),
+        ("scala", "Scala"),
+        ("yaml", "YAML"),
+        ("ini", "INI"),
+        ("docker", "Dockerfile"),
+        ("r", "R"),
+        ("matlab", "MATLAB"),
+        ("julia", "Julia"),
+        ("perl", "Perl"),
+        ("lua", "Lua"),
+        ("powershell", "PowerShell"),
+        ("graphql", "GraphQL"),
+        ("makefile", "Makefile"),
+        ("text", "Plain Text"),
     ]
-    
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='snippets')
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True, null=True)
@@ -37,39 +54,56 @@ class CodeSnippet(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     is_public = models.BooleanField(default=False)
     share_token = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
-    
+
     class Meta:
         ordering = ['-created_at']
-    
+
     def __str__(self):
         return f"{self.title} - {self.language}"
-    
+
     def get_tags_list(self):
         if self.tags:
             return [tag.strip() for tag in self.tags.split(',') if tag.strip()]
         return []
-    
+
     def get_file_extension(self):
+        """Return file extension for downloads based on language."""
         extension_map = {
-            'python': 'py',
-            'javascript': 'js',
-            'java': 'java',
-            'cpp': 'cpp',
-            'c': 'c',
-            'csharp': 'cs',
-            'php': 'php',
-            'ruby': 'rb',
-            'go': 'go',
-            'swift': 'swift',
-            'kotlin': 'kt',
-            'rust': 'rs',
-            'sql': 'sql',
-            'html': 'html',
-            'css': 'css',
-            'typescript': 'ts',
-            'bash': 'sh',
-            'r': 'r',
-            'matlab': 'm',
-            'other': 'txt',
+            "markup": "html",
+            "css": "css",
+            "javascript": "js",
+            "typescript": "ts",
+            "jsx": "jsx",
+            "tsx": "tsx",
+            "python": "py",
+            "java": "java",
+            "c": "c",
+            "cpp": "cpp",
+            "csharp": "cs",
+            "objectivec": "m",
+            "go": "go",
+            "rust": "rs",
+            "sql": "sql",
+            "json": "json",
+            "bash": "sh",
+            "shell": "sh",
+            "sh": "sh",
+            "markdown": "md",
+            "ruby": "rb",
+            "php": "php",
+            "kotlin": "kt",
+            "scala": "scala",
+            "yaml": "yml",
+            "ini": "ini",
+            "docker": "dockerfile",
+            "r": "r",
+            "matlab": "m",
+            "julia": "jl",
+            "perl": "pl",
+            "lua": "lua",
+            "powershell": "ps1",
+            "graphql": "graphql",
+            "makefile": "mk",
+            "text": "txt",
         }
-        return extension_map.get(self.language, 'txt')
+        return extension_map.get(self.language, "txt")

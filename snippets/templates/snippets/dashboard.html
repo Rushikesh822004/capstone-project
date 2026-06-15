@@ -22,19 +22,53 @@
                     <div class="col-md-4">
                         <input type="text" name="search" class="form-control" placeholder="Search by title, description, or tags..." value="{{ search_query }}">
                     </div>
+
                     <div class="col-md-3">
                         <select name="language" class="form-select">
                             <option value="">All Languages</option>
-                            {% for lang_code, lang_name in all_languages %}
-                                <option value="{{ lang_code }}" {% if language_filter == lang_code %}selected{% endif %}>
-                                    {{ lang_name }}
-                                </option>
-                            {% endfor %}
+                            <option value="markup">HTML / XML</option>
+                            <option value="css">CSS</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="jsx">JSX</option>
+                            <option value="tsx">TSX</option>
+                            <option value="python">Python</option>
+                            <option value="java">Java</option>
+                            <option value="c">C</option>
+                            <option value="cpp">C++</option>
+                            <option value="csharp">C#</option>
+                            <option value="objectivec">Objective-C</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                            <option value="sql">SQL</option>
+                            <option value="json">JSON</option>
+                            <option value="bash">Bash</option>
+                            <option value="shell">Shell</option>
+                            <option value="sh">sh</option>
+                            <option value="markdown">Markdown</option>
+                            <option value="ruby">Ruby</option>
+                            <option value="php">PHP</option>
+                            <option value="kotlin">Kotlin</option>
+                            <option value="scala">Scala</option>
+                            <option value="yaml">YAML</option>
+                            <option value="ini">INI</option>
+                            <option value="docker">Dockerfile</option>
+                            <option value="r">R</option>
+                            <option value="matlab">MATLAB</option>
+                            <option value="julia">Julia</option>
+                            <option value="perl">Perl</option>
+                            <option value="lua">Lua</option>
+                            <option value="powershell">PowerShell</option>
+                            <option value="graphql">GraphQL</option>
+                            <option value="makefile">Makefile</option>
+                            <option value="text">Plain Text</option>
                         </select>
                     </div>
+
                     <div class="col-md-3">
                         <input type="text" name="tag" class="form-control" placeholder="Filter by tag..." value="{{ tag_filter }}">
                     </div>
+
                     <div class="col-md-2">
                         <button type="submit" class="btn btn-success w-100">
                             <i class="fas fa-search"></i> Search
@@ -63,11 +97,11 @@
                             </span>
                         {% endif %}
                     </h6>
-                    
+
                     {% if snippet.description %}
                         <p class="card-text small">{{ snippet.description|truncatewords:15 }}</p>
                     {% endif %}
-                    
+
                     {% if snippet.tags %}
                         <div class="mb-2">
                             {% for tag in snippet.get_tags_list %}
@@ -75,7 +109,7 @@
                             {% endfor %}
                         </div>
                     {% endif %}
-                    
+
                     <p class="card-text">
                         <small class="text-muted">
                             <i class="far fa-clock"></i> {{ snippet.created_at|date:"M d, Y" }}
@@ -105,7 +139,9 @@
         <div class="col-12">
             <div class="alert alert-info text-center">
                 <h4><i class="fas fa-info-circle"></i> No snippets found</h4>
-                <p>You haven't created any code snippets yet. <a href="{% url 'add_snippet' %}">Add your first snippet</a> to get started!</p>
+                <p>You haven't created any code snippets yet. 
+                    <a href="{% url 'add_snippet' %}">Add your first snippet</a> to get started!
+                </p>
             </div>
         </div>
     {% endif %}
