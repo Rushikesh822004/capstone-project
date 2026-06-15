@@ -1,0 +1,63 @@
+/* Simplified Prism Tomorrow theme (put at static/css/prism.css) */
+code[class*="language-"],
+pre[class*="language-"] {
+  color: #ccc;
+  background: none;
+  font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+  text-align: left;
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  line-height: 1.5;
+  tab-size: 4;
+  hyphens: none;
+}
+pre[class*="language-"] {
+  padding: 1em;
+  margin: .5em 0;
+  overflow: auto;
+  border-radius: 8px;
+  background: #2d2d2d;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+/* token colors */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata { color: #999988; font-style: italic; }
+.token.punctuation { color: #ccc; }
+.token.namespace { opacity: .7; }
+.token.property,
+.token.tag,
+.token.constant,
+.token.symbol,
+.token.deleted { color: #f2777a; }
+.token.boolean,
+.token.number { color: #f99157; }
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted { color: #99cc99; }
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string { color: #67cdcc; }
+.token.atrule,
+.token.attr-value,
+.token.keyword { color: #cc99cd; }
+.token.function { color: #ffcc66; }
+.token.regex,
+.token.important,
+.token.variable { color: #f2777a; }
+.token.italic { font-style: italic; }
+.token.bold { font-weight: 700; }
+
+/* small UI niceties */
+pre[class*="language-"] code { display: block; padding: 0; }
+code[class*="language-"] { font-size: 0.95rem; }
+.prism-highlighted { white-space: pre-wrap; word-break: break-word; }
+
