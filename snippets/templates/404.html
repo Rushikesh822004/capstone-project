@@ -3,16 +3,16 @@
 {% block title %}Page Not Found (404) - Code Snippet Repository{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
+<div class="row justify-content-center py-4">
     <div class="col-md-8 col-lg-6">
-        <div class="card border-secondary shadow-sm">
-            <div class="card-header bg-dark text-white">
-                <h1 class="h4 mb-0">
-                    <i class="fas fa-search" aria-hidden="true"></i> Page Not Found (404)
+        <div class="card">
+            <div class="card-header py-3">
+                <h1 class="h4 fw-semibold mb-0">
+                    <i class="fas fa-search text-primary me-1" aria-hidden="true"></i> Page Not Found (404)
                 </h1>
             </div>
-            <div class="card-body">
-                <p class="mb-4">
+            <div class="card-body p-4">
+                <p class="text-muted mb-4">
                     The requested page or snippet could not be found, or it is no longer shared publicly.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
@@ -21,7 +21,7 @@
                     </a>
                     {% if user.is_authenticated %}
                     <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
-                        <i class="fas fa-tachometer-alt" aria-hidden="true"></i> Dashboard
+                        <i class="fas fa-layer-group" aria-hidden="true"></i> Dashboard
                     </a>
                     {% endif %}
                 </div>

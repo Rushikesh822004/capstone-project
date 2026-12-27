@@ -1,0 +1,104 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}Version History - {{ snippet.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <h1 class="h2 fw-bold mb-1">
+                    <i class="fas fa-code-branch text-primary me-1" aria-hidden="true"></i> Version History
+                </h1>
+                <p class="text-muted small mb-0 text-break">
+                    {{ snippet.title }} &middot; Immutable snapshots ({{ versions|length }})
+                </p>
+            </div>
+            {% if is_public_view %}
+                <a href="{% url 'share_snippet' snippet.share_token %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Shared Snippet
+                </a>
+            {% else %}
+                <a href="{% url 'view_snippet' snippet.pk %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Snippet
+                </a>
+            {% endif %}
+        </div>
+
+        {% if versions|length >= 2 %}
+        <div class="card mb-4">
+            <div class="card-header py-3">
+                <h2 class="h6 fw-semibold mb-0">Compare Versions</h2>
+            </div>
+            <div class="card-body p-3 p-md-4">
+                <form method="get" class="row g-2 align-items-end mb-3">
+                    <div class="col-md-5">
+                        <label for="fromVersionSelect" class="form-label small fw-semibold">Base Version</label>
+                        <select id="fromVersionSelect" name="from_v" class="form-select">
+                            {% for ver in versions %}
+                                <option value="{{ ver.version_number }}" {% if from_version and from_version.version_number == ver.version_number %}selected{% endif %}>
+                                    v{{ ver.version_number }} ({{ ver.created_at|date:"M d, Y H:i" }}){% if ver.is_bug_fix %} - Bug Fix{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label for="toVersionSelect" class="form-label small fw-semibold">Target Version</label>
+                        <select id="toVersionSelect" name="to_v" class="form-select">
+                            {% for ver in versions %}
+                                <option value="{{ ver.version_number }}" {% if to_version and to_version.version_number == ver.version_number %}selected{% endif %}>
+                                    v{{ ver.version_number }} ({{ ver.created_at|date:"M d, Y H:i" }}){% if ver.is_bug_fix %} - Bug Fix{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-primary">Compare</button>
+                    </div>
+                </form>
+
+                {% if from_version and to_version %}
+                    <p class="small text-muted mb-2">
+                        Comparing <strong>v{{ from_version.version_number }}</strong> to <strong>v{{ to_version.version_number }}</strong>
+                    </p>
+                    {% include 'snippets/partials/diff_viewer.html' %}
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <div class="card-header py-3">
+                <h2 class="h6 fw-semibold mb-0">Snapshots</h2>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for ver in versions %}
+                <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3">
+                    <div class="min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <span class="badge text-bg-secondary">v{{ ver.version_number }}</span>
+                            <span class="badge bg-primary">{{ ver.get_language_display }}</span>
+                            {% if ver.is_bug_fix %}
+                                <span class="badge text-bg-warning">Bug Fix</span>
+                            {% endif %}
+                            <span class="small text-muted">{{ ver.created_at|date:"M d, Y H:i" }}</span>
+                        </div>
+                        <div class="fw-medium text-break">{{ ver.title }}</div>
+                        {% if ver.fix_notes %}
+                            <div class="small text-muted text-break">{{ ver.fix_notes }}</div>
+                        {% endif %}
+                    </div>
+                    {% if not is_public_view %}
+                        <a href="{% url 'snippet_version_detail' snippet.pk ver.version_number %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-eye me-1" aria-hidden="true"></i> Inspect Snapshot
+                        </a>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted small py-4 text-center">No version snapshots available.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

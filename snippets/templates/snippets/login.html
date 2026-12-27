@@ -3,38 +3,41 @@
 {% block title %}Login - Code Snippet Repository{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm">
-            <div class="card-body p-5">
-                <h1 class="h2 card-title text-center mb-4">
-                    <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login
-                </h1>
-                <form method="post">
+<div class="row justify-content-center py-3 py-lg-4">
+    <div class="col-md-7 col-lg-5 col-xl-4">
+        <div class="card">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="csr-brand-mark mb-3" aria-hidden="true"><i class="fas fa-sign-in-alt"></i></span>
+                    <h1 class="h3 fw-bold mb-1">Welcome back</h1>
+                    <p class="text-muted small mb-0">Sign in to manage your snippet library.</p>
+                </div>
+
+                <form method="post" data-loading-form>
                     {% csrf_token %}
-                    
+
                     <div class="mb-3">
-                        <label for="username" class="form-label">Username</label>
+                        <label for="username" class="form-label fw-semibold">Username</label>
                         <input type="text" name="username" class="form-control" id="username" autocomplete="username" value="{{ request.POST.username|default:'' }}" required>
                     </div>
-                    
+
                     <div class="mb-4">
-                        <label for="password" class="form-label">Password</label>
+                        <label for="password" class="form-label fw-semibold">Password</label>
                         <input type="password" name="password" class="form-control" id="password" autocomplete="current-password" required>
                     </div>
-                    
+
                     <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg">
+                        <button type="submit" class="btn btn-primary btn-lg" data-loading-text="Signing in...">
                             <i class="fas fa-unlock" aria-hidden="true"></i> Login
                         </button>
                     </div>
                 </form>
-                
+
                 <hr class="my-4">
-                
-                <p class="text-center mb-0">
-                    Don't have an account? 
-                    <a href="{% url 'register' %}">Register here</a>
+
+                <p class="text-center text-muted small mb-0">
+                    Don't have an account?
+                    <a href="{% url 'register' %}" class="fw-semibold">Register here</a>
                 </p>
             </div>
         </div>

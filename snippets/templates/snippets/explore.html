@@ -1,0 +1,234 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}Explore Public Snippets - Code Snippet Repository{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-1">
+            <i class="fas fa-compass text-primary me-1" aria-hidden="true"></i> Explore Public Snippets
+        </h1>
+        <p class="text-muted small mb-0">
+            Browse public snippets or use <strong>Search by Example</strong> to match stored test case inputs and outputs.
+        </p>
+    </div>
+    {% if user.is_authenticated %}
+    <a href="{% url 'my_library' %}" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-bookmark me-1" aria-hidden="true"></i> Open My Library
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100 {% if search_mode != 'example' %}border-primary{% endif %}">
+            <div class="card-header py-3">
+                <h2 class="h6 fw-semibold mb-0">
+                    <i class="fas fa-search text-primary me-1" aria-hidden="true"></i> Browse &amp; Keyword Search
+                </h2>
+            </div>
+            <div class="card-body p-3 p-md-4">
+                <form method="get" class="d-flex flex-column gap-3" role="search" aria-label="Search public snippets">
+                    <div>
+                        <label for="exploreSearch" class="form-label small fw-semibold">Keyword or Tag</label>
+                        <input type="text" id="exploreSearch" name="search" class="form-control" placeholder="Search title, description, or tags..." value="{{ search_query }}">
+                    </div>
+                    <div>
+                        <label for="exploreLanguage" class="form-label small fw-semibold">Programming Language</label>
+                        <select id="exploreLanguage" name="language" class="form-select">
+                            <option value="">All Languages</option>
+                            {% for value, label in all_languages %}
+                                <option value="{{ value }}" {% if language_filter == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-auto">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fas fa-search me-1" aria-hidden="true"></i> Filter Public Snippets
+                        </button>
+                        {% if search_query or language_filter %}
+                            <a href="{% url 'explore' %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100 {% if search_mode == 'example' %}border-primary{% endif %}">
+            <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h2 class="h6 fw-semibold mb-0">
+                    <i class="fas fa-flask text-info me-1" aria-hidden="true"></i> Search by Example
+                </h2>
+                <span class="badge text-bg-secondary">Stored Public Test Cases Only</span>
+            </div>
+            <div class="card-body p-3 p-md-4">
+                <p class="small text-muted mb-3">
+                    Enter an input and expected output to find public snippets with a matching stored test case.
+                    Line endings and outer/trailing spaces are normalized for exact comparison; snippet code is never executed during search.
+                </p>
+
+                <form method="get" action="{% url 'explore' %}" role="search" aria-label="Search public snippets by example">
+                    <input type="hidden" name="mode" value="example">
+                    {% if example_form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">{{ example_form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ example_form.example_input.id_for_label }}" class="form-label small fw-semibold">{{ example_form.example_input.label }}</label>
+                            {{ example_form.example_input }}
+                            {% if example_form.example_input.errors %}
+                                <div class="text-danger small mt-1">{{ example_form.example_input.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ example_form.example_output.id_for_label }}" class="form-label small fw-semibold">{{ example_form.example_output.label }}</label>
+                            {{ example_form.example_output }}
+                            {% if example_form.example_output.errors %}
+                                <div class="text-danger small mt-1">{{ example_form.example_output.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ example_form.example_language.id_for_label }}" class="form-label small fw-semibold">{{ example_form.example_language.label }}</label>
+                            {{ example_form.example_language }}
+                            {% if example_form.example_language.errors %}
+                                <div class="text-danger small mt-1">{{ example_form.example_language.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="fas fa-magic me-1" aria-hidden="true"></i> Find Matching Snippets
+                            </button>
+                            {% if search_mode == 'example' %}
+                                <a href="{% url 'explore' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if search_mode == 'example' %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h5 fw-semibold mb-0">
+        Matching Public Examples ({{ snippets.paginator.count }})
+    </h2>
+</div>
+{% endif %}
+
+<div class="row">
+    {% for snippet in snippets %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card snippet-card h-100">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div class="d-flex flex-wrap align-items-center gap-1">
+                        <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
+                        {% include 'snippets/partials/verified_badge.html' with verified=snippet.is_verified_display %}
+                    </div>
+                    <span class="small text-muted">
+                        <i class="fas fa-user" aria-hidden="true"></i> {{ snippet.user.username }}
+                    </span>
+                </div>
+                <h2 class="h5 card-title fw-semibold text-break mb-2">
+                    <a href="{% url 'share_snippet' snippet.share_token %}" class="text-decoration-none text-reset">
+                        {{ snippet.title }}
+                    </a>
+                </h2>
+                {% if snippet.description %}
+                    <p class="card-text small text-muted text-break mb-3">{{ snippet.description|truncatewords:16 }}</p>
+                {% endif %}
+
+                {% if snippet.matched_example %}
+                <div class="mb-3 p-2 rounded border bg-body-tertiary">
+                    <div class="small fw-semibold text-muted mb-1">Matched Example</div>
+                    <div class="small mb-1">
+                        <span class="text-muted">Input:</span>
+                        <pre class="csr-test-case-io mt-1 mb-0">{% if snippet.matched_example.input_data %}{{ snippet.matched_example.input_data }}{% else %}(empty input){% endif %}</pre>
+                    </div>
+                    <div class="small">
+                        <span class="text-muted">Expected Output:</span>
+                        <pre class="csr-test-case-io mt-1 mb-0">{{ snippet.matched_example.expected_output }}</pre>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if snippet.tags %}
+                    <div class="mb-3">
+                        {% for tag in snippet.get_tags_list %}
+                            <span class="badge tag-badge">{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <p class="card-text mt-auto mb-0 small text-muted">
+                    Updated {{ snippet.updated_at|date:"M d, Y" }}
+                </p>
+            </div>
+            <div class="card-footer bg-transparent border-top d-flex flex-wrap gap-2">
+                <a href="{% url 'share_snippet' snippet.share_token %}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                    <i class="fas fa-eye" aria-hidden="true"></i> View
+                </a>
+                {% if user.is_authenticated %}
+                    {% if snippet.pk in saved_source_ids %}
+                        <a href="{% url 'my_library' %}" class="btn btn-sm btn-outline-success">
+                            <i class="fas fa-check" aria-hidden="true"></i> Saved
+                        </a>
+                    {% else %}
+                        <form method="post" action="{% url 'save_to_library' snippet.share_token %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-bookmark" aria-hidden="true"></i> Save
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body py-5 text-center text-muted">
+                {% if search_mode == 'example' %}
+                    <h2 class="h5 fw-semibold text-body mb-2">No matching public examples found</h2>
+                    <p class="small mb-3">
+                        {% if example_form.errors %}
+                            Please correct the validation error above and try again.
+                        {% else %}
+                            No public snippet currently has a stored test case matching that exact input and expected output.
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'explore' %}" class="btn btn-outline-secondary btn-sm">Browse All Public Snippets</a>
+                {% else %}
+                    No public snippets match your criteria yet.
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if snippets.has_other_pages %}
+<nav aria-label="Explore pagination" class="mt-2 mb-4">
+    <ul class="pagination justify-content-center flex-wrap gap-1 mb-0">
+        {% if snippets.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ snippets.previous_page_number }}">Previous</a>
+            </li>
+        {% endif %}
+        <li class="page-item disabled">
+            <span class="page-link csr-page-indicator">Page {{ snippets.number }} of {{ snippets.paginator.num_pages }}</span>
+        </li>
+        {% if snippets.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ snippets.next_page_number }}">Next</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

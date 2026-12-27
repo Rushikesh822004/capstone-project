@@ -8,99 +8,161 @@
 {% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-lg-10 mx-auto">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h1 class="h3 mb-0 text-break">
-                    <i class="fas fa-file-code" aria-hidden="true"></i> {{ snippet.title }}
-                </h1>
-            </div>
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <p class="mb-2">
-                            <strong><i class="fas fa-code" aria-hidden="true"></i> Language:</strong>
-                            <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
-                        </p>
-                        <p class="mb-2">
-                            <strong><i class="far fa-clock" aria-hidden="true"></i> Created:</strong>
-                            {{ snippet.created_at|date:"F d, Y \\a\\t h:i A" }}
-                        </p>
-                        <p class="mb-2">
-                            <strong><i class="fas fa-edit" aria-hidden="true"></i> Last Updated:</strong>
-                            {{ snippet.updated_at|date:"F d, Y \\a\\t h:i A" }}
-                        </p>
-                    </div>
-                    <div class="col-md-6">
-                        {% if snippet.tags %}
-                        <p class="mb-2"><strong><i class="fas fa-tags" aria-hidden="true"></i> Tags:</strong></p>
-                        <div class="mb-2">
-                            {% for tag in snippet.get_tags_list %}
-                                <span class="badge bg-secondary tag-badge">{{ tag }}</span>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
-
-                        {% if snippet.is_public %}
-                        <label for="shareLink" class="form-label fw-bold mb-2">
-                            <i class="fas fa-share-alt" aria-hidden="true"></i> Share Link:
-                        </label>
-                        <div class="input-group mb-1">
-                            <input type="text" class="form-control" id="shareLink" value="{{ request.scheme }}://{{ request.get_host }}{% url 'share_snippet' snippet.share_token %}" readonly>
-                            <button class="btn btn-outline-secondary" type="button" id="copyShareLinkBtn" data-copy-input="shareLink" data-feedback-target="shareLinkFeedback">
-                                <i class="fas fa-copy" aria-hidden="true"></i> Copy
-                            </button>
-                        </div>
-                        <div id="shareLinkFeedback" class="small" role="status" aria-live="polite"></div>
-                        {% endif %}
-                    </div>
+<div class="row justify-content-center">
+    <div class="col-xl-11">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div class="min-w-0">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
+                    {% if snippet.is_public %}
+                        <span class="badge text-bg-success">
+                            <i class="fas fa-globe" aria-hidden="true"></i> Public
+                        </span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">
+                            <i class="fas fa-lock" aria-hidden="true"></i> Private
+                        </span>
+                    {% endif %}
+                    <span data-verified-badge-slot>
+                        {% include 'snippets/partials/verified_badge.html' with verified=verification_summary.verified %}
+                    </span>
                 </div>
+                <h1 class="h2 fw-bold text-break mb-1">{{ snippet.title }}</h1>
+                <p class="text-muted small mb-0">
+                    <i class="far fa-clock me-1" aria-hidden="true"></i> Created {{ snippet.created_at|date:"F d, Y \a\t h:i A" }}
+                    &middot; Updated {{ snippet.updated_at|date:"F d, Y \a\t h:i A" }}
+                </p>
+            </div>
 
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i> Dashboard
+                </a>
+                <a href="{% url 'download_snippet' snippet.pk %}" class="btn btn-success btn-sm">
+                    <i class="fas fa-download" aria-hidden="true"></i> Download
+                </a>
+                <a href="{% url 'edit_snippet' snippet.pk %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-edit" aria-hidden="true"></i> Edit
+                </a>
+                <a href="{% url 'delete_snippet' snippet.pk %}" class="btn btn-outline-danger btn-sm">
+                    <i class="fas fa-trash" aria-hidden="true"></i> Delete
+                </a>
+            </div>
+        </div>
+
+        {% if snippet.description or snippet.tags %}
+        <div class="card mb-4">
+            <div class="card-body p-3 p-md-4">
                 {% if snippet.description %}
-                <div class="mb-3">
-                    <strong><i class="fas fa-align-left" aria-hidden="true"></i> Description:</strong>
-                    <p class="mt-2 text-break">{{ snippet.description }}</p>
+                <div class="{% if snippet.tags %}mb-3{% endif %}">
+                    <h2 class="h6 fw-semibold text-muted text-uppercase small mb-1">Description</h2>
+                    <p class="mb-0 text-break">{{ snippet.description }}</p>
                 </div>
                 {% endif %}
 
-                <div class="mb-3">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                        <strong><i class="fas fa-code" aria-hidden="true"></i> Code:</strong>
-                        <div class="d-flex align-items-center gap-2">
-                            <span id="copyCodeFeedback" class="small" role="status" aria-live="polite"></span>
-                            <button class="btn btn-sm btn-outline-secondary" type="button" id="copyCodeBtn" data-copy-target="snippetRawCode" data-feedback-target="copyCodeFeedback">
-                                <i class="fas fa-copy" aria-hidden="true"></i> Copy Code
-                            </button>
-                        </div>
+                {% if snippet.tags %}
+                <div>
+                    <h2 class="h6 fw-semibold text-muted text-uppercase small mb-2">Tags</h2>
+                    <div>
+                        {% for tag in snippet.get_tags_list %}
+                            <span class="badge tag-badge">{{ tag }}</span>
+                        {% endfor %}
                     </div>
-                    <div class="code-block mt-2">
-                        <pre class="line-numbers"><code class="language-{{ snippet.language|lower }}">{{ snippet.code }}</code></pre>
-                    </div>
-                    {{ snippet.code|json_script:"snippetRawCode" }}
                 </div>
-                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <a href="{% url 'dashboard' %}" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Dashboard
-                    </a>
-                    <a href="{% url 'download_snippet' snippet.pk %}" class="btn btn-success">
-                        <i class="fas fa-download" aria-hidden="true"></i> Download
-                    </a>
-                    <a href="{% url 'edit_snippet' snippet.pk %}" class="btn btn-warning">
-                        <i class="fas fa-edit" aria-hidden="true"></i> Edit
-                    </a>
-                    <a href="{% url 'delete_snippet' snippet.pk %}" class="btn btn-danger">
-                        <i class="fas fa-trash" aria-hidden="true"></i> Delete
-                    </a>
-                </div>
+                {% endif %}
             </div>
         </div>
+        {% endif %}
+
+        {% if snippet.is_public %}
+        <div class="card mb-4">
+            <div class="card-body p-3 p-md-4">
+                <label for="shareLink" class="form-label fw-semibold mb-2">
+                    <i class="fas fa-share-alt text-success me-1" aria-hidden="true"></i> Public Share Link
+                </label>
+                <div class="input-group">
+                    <input type="text" class="form-control font-monospace small" id="shareLink" value="{{ request.scheme }}://{{ request.get_host }}{% url 'share_snippet' snippet.share_token %}" readonly>
+                    <button class="btn btn-outline-secondary" type="button" id="copyShareLinkBtn" data-copy-input="shareLink" data-feedback-target="shareLinkFeedback">
+                        <i class="fas fa-copy" aria-hidden="true"></i> Copy
+                    </button>
+                </div>
+                <div id="shareLinkFeedback" class="small mt-1" role="status" aria-live="polite"></div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="csr-code-shell">
+            <div class="csr-code-toolbar">
+                <span class="fw-semibold">
+                    <i class="fas fa-code me-1" aria-hidden="true"></i> {{ snippet.get_language_display }} Source
+                </span>
+                <div class="d-flex align-items-center gap-2">
+                    <span id="copyCodeFeedback" class="small" role="status" aria-live="polite"></span>
+                    <button class="btn btn-sm btn-outline-light py-0 px-2" type="button" id="copyCodeBtn" data-copy-target="snippetRawCode" data-feedback-target="copyCodeFeedback">
+                        <i class="fas fa-copy" aria-hidden="true"></i> Copy Code
+                    </button>
+                </div>
+            </div>
+            <div class="code-block">
+                <pre class="line-numbers"><code class="language-{{ snippet.language|lower }}">{{ snippet.code }}</code></pre>
+            </div>
+            {{ snippet.code|json_script:"snippetRawCode" }}
+        </div>
+
+        {% include 'snippets/partials/test_cases_section.html' with can_manage=True %}
+        {% if runner_config %}
+            {{ runner_config|json_script:"snippetRunnerConfig" }}
+        {% endif %}
+
+        <section id="version-history" class="card mt-4" aria-labelledby="versionHistoryHeading">
+            <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h2 id="versionHistoryHeading" class="h5 fw-semibold mb-0">
+                    <i class="fas fa-code-branch text-primary me-1" aria-hidden="true"></i> Version History ({{ versions|length }})
+                </h2>
+                {% if versions|length >= 2 %}
+                    <a href="{% url 'snippet_versions' snippet.pk %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-columns me-1" aria-hidden="true"></i> Compare Versions
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for ver in versions %}
+                    <div class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 py-3">
+                        <div class="min-w-0">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="badge text-bg-secondary">v{{ ver.version_number }}</span>
+                                {% if ver.is_bug_fix %}
+                                    <span class="badge text-bg-warning">Bug Fix</span>
+                                {% endif %}
+                                {% if ver.was_public %}
+                                    <span class="badge text-bg-success-subtle text-success-emphasis border">Public snapshot</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary-subtle text-secondary-emphasis border">Private snapshot</span>
+                                {% endif %}
+                                <span class="small text-muted">{{ ver.created_at|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <div class="small fw-medium text-break">{{ ver.title }}</div>
+                            {% if ver.fix_notes %}
+                                <div class="small text-muted text-break">Note: {{ ver.fix_notes }}</div>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'snippet_version_detail' snippet.pk ver.version_number %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-eye me-1" aria-hidden="true"></i> Inspect
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
     </div>
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
 {% include 'snippets/partials/prism_js.html' %}
 <script src="{% static 'js/clipboard.js' %}"></script>
+{% if runner_config %}
+<script src="{% static 'js/test_runner.js' %}"></script>
+{% endif %}
 {% endblock %}

@@ -3,72 +3,110 @@
 {% block title %}Home - Code Snippet Repository{% endblock %}
 
 {% block content %}
-<div class="row align-items-center" style="min-height: 60vh;">
-    <div class="col-lg-8 mx-auto text-center">
-        <h1 class="display-3 fw-bold mb-4">
-            <i class="fas fa-code text-primary" aria-hidden="true"></i> Code Snippet Repository
-        </h1>
-        <p class="lead mb-5">
-            Store, organize, and share your reusable code snippets securely. 
-            Access your personal code notebook from anywhere with built-in syntax highlighting.
-        </p>
-        
-        <div class="row mb-5">
-            <div class="col-md-4 mb-3">
-                <div class="card h-100 border-primary">
-                    <div class="card-body text-center">
-                        <i class="fas fa-save fa-3x text-primary mb-3" aria-hidden="true"></i>
-                        <h2 class="h5 card-title">Store Snippets</h2>
-                        <p class="card-text">Save your code snippets with title, description, and tags for easy organization.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4 mb-3">
-                <div class="card h-100 border-success">
-                    <div class="card-body text-center">
-                        <i class="fas fa-search fa-3x text-success mb-3" aria-hidden="true"></i>
-                        <h2 class="h5 card-title">Search &amp; Filter</h2>
-                        <p class="card-text">Quickly find snippets by title, tag, or programming language.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4 mb-3">
-                <div class="card h-100 border-warning">
-                    <div class="card-body text-center">
-                        <i class="fas fa-share-alt fa-3x text-warning mb-3" aria-hidden="true"></i>
-                        <h2 class="h5 card-title">Share &amp; Download</h2>
-                        <p class="card-text">Share snippets via public links or download them as files.</p>
-                    </div>
-                </div>
+<section class="py-4 py-lg-5">
+    <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-6">
+            <span class="csr-stat-pill mb-3">
+                <i class="fas fa-terminal text-primary" aria-hidden="true"></i> Developer Snippet Workspace
+            </span>
+            <h1 class="display-5 fw-bold mb-3">
+                Organize, edit, and share reusable code with confidence.
+            </h1>
+            <p class="lead text-muted mb-4">
+                A clean code notebook built for developers. Store multi-language snippets with tagged filtering, CodeMirror editing, UTF-8 downloads, and revocable public links.
+            </p>
+            <div class="d-grid gap-2 d-sm-flex">
+                {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4">
+                    <i class="fas fa-user-plus" aria-hidden="true"></i> Get Started
+                </a>
+                <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login
+                </a>
+                {% else %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-4">
+                    <i class="fas fa-layer-group" aria-hidden="true"></i> Open Dashboard
+                </a>
+                <a href="{% url 'add_snippet' %}" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="fas fa-plus" aria-hidden="true"></i> New Snippet
+                </a>
+                {% endif %}
             </div>
         </div>
 
-        {% if not user.is_authenticated %}
-        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
-            <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5">
-                <i class="fas fa-user-plus" aria-hidden="true"></i> Get Started
-            </a>
-            <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-5">
-                <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login
-            </a>
-        </div>
-        {% else %}
-        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-5">
-            <i class="fas fa-tachometer-alt" aria-hidden="true"></i> Go to Dashboard
-        </a>
-        {% endif %}
-    </div>
-</div>
+        <div class="col-lg-6">
+            <div class="csr-hero-preview" aria-label="Sample code snippet preview">
+                <div class="csr-hero-preview-bar d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-file-code me-1" aria-hidden="true"></i> rate_limiter.py</span>
+                    <span class="badge bg-primary">Python</span>
+                </div>
+                <pre><code>def build_cache_key(prefix: str, identifier: str) -> str:
+    """Create a normalized rate-limit cache key."""
+    normalized = identifier.strip().lower()
+    return f"{prefix}:{normalized}"
 
-<div class="row mt-5">
-    <div class="col-lg-10 mx-auto">
-        <h2 class="h3 text-center mb-4">Supported Languages</h2>
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            {% for value, label in supported_languages|slice:":16" %}
-                <span class="badge bg-secondary">{{ label }}</span>
-            {% endfor %}
-            <span class="badge bg-secondary">And more...</span>
+
+# Organize with tags: security, django, utility</code></pre>
+            </div>
         </div>
     </div>
-</div>
+</section>
+
+<section class="py-4">
+    <div class="row g-3 g-md-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <div class="csr-stat-pill mb-3">
+                        <i class="fas fa-code text-primary" aria-hidden="true"></i> Editor
+                    </div>
+                    <h2 class="h5 card-title fw-semibold">Store &amp; Edit Snippets</h2>
+                    <p class="card-text text-muted small mb-0">
+                        Write cleanly with CodeMirror line numbers, bracket matching, and tab indentation across 36 supported languages.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <div class="csr-stat-pill mb-3">
+                        <i class="fas fa-filter text-success" aria-hidden="true"></i> Discovery
+                    </div>
+                    <h2 class="h5 card-title fw-semibold">Fast Search &amp; Filtering</h2>
+                    <p class="card-text text-muted small mb-0">
+                        Find snippets instantly by title, description, language, or exact comma-delimited tags with paginated workspace navigation.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <div class="csr-stat-pill mb-3">
+                        <i class="fas fa-share-alt text-info" aria-hidden="true"></i> Sharing
+                    </div>
+                    <h2 class="h5 card-title fw-semibold">Share &amp; Download</h2>
+                    <p class="card-text text-muted small mb-0">
+                        Generate revocable UUID share links, copy raw code cleanly to your clipboard, or export UTF-8 source files with proper extensions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="card">
+        <div class="card-body p-4 text-center">
+            <h2 class="h5 fw-semibold mb-3">Supported Languages</h2>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                {% for value, label in supported_languages|slice:":16" %}
+                    <span class="badge tag-badge px-2 py-1">{{ label }}</span>
+                {% endfor %}
+                <span class="badge tag-badge px-2 py-1">And 20 more...</span>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

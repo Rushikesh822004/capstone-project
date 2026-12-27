@@ -3,41 +3,43 @@
 {% block title %}Delete {{ snippet.title }} - Code Snippet Repository{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
+<div class="row justify-content-center py-3 py-lg-4">
     <div class="col-md-8 col-lg-6">
         <div class="card border-danger">
-            <div class="card-header bg-danger text-white">
-                <h1 class="h3 mb-0"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Confirm Deletion</h1>
+            <div class="card-header bg-danger text-white py-3">
+                <h1 class="h4 mb-0 fw-semibold">
+                    <i class="fas fa-exclamation-triangle me-1" aria-hidden="true"></i> Confirm Deletion
+                </h1>
             </div>
-            <div class="card-body">
-                <div class="alert alert-warning">
+            <div class="card-body p-4">
+                <div class="alert alert-warning d-flex align-items-center gap-2" role="alert">
                     <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
-                    <strong>Warning!</strong> This action cannot be undone.
+                    <span><strong>Warning:</strong> Deleting this snippet is permanent and cannot be undone.</span>
                 </div>
-                
+
                 <p class="mb-3">Are you sure you want to delete this code snippet?</p>
-                
+
                 <div class="card mb-4">
                     <div class="card-body">
-                        <h2 class="h5 card-title text-break">{{ snippet.title }}</h2>
-                        <p class="card-text">
+                        <h2 class="h5 card-title fw-semibold text-break mb-2">{{ snippet.title }}</h2>
+                        <p class="card-text mb-2">
                             <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
                         </p>
                         {% if snippet.description %}
-                            <p class="card-text text-break">{{ snippet.description|truncatewords:30 }}</p>
+                            <p class="card-text small text-muted text-break mb-2">{{ snippet.description|truncatewords:30 }}</p>
                         {% endif %}
-                        <p class="card-text">
-                            <small class="text-muted">Created: {{ snippet.created_at|date:"F d, Y" }}</small>
+                        <p class="card-text mb-0">
+                            <small class="text-muted">Created {{ snippet.created_at|date:"F d, Y" }}</small>
                         </p>
                     </div>
                 </div>
-                
-                <form method="post" class="d-grid gap-2 d-md-flex justify-content-md-end">
+
+                <form method="post" class="d-grid gap-2 d-md-flex justify-content-md-end" data-loading-form>
                     {% csrf_token %}
-                    <a href="{% url 'view_snippet' snippet.pk %}" class="btn btn-secondary">
+                    <a href="{% url 'view_snippet' snippet.pk %}" class="btn btn-outline-secondary">
                         <i class="fas fa-arrow-left" aria-hidden="true"></i> Cancel
                     </a>
-                    <button type="submit" class="btn btn-danger">
+                    <button type="submit" class="btn btn-danger" data-loading-text="Deleting...">
                         <i class="fas fa-trash" aria-hidden="true"></i> Yes, Delete Snippet
                     </button>
                 </form>

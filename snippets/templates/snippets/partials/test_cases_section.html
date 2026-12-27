@@ -1,0 +1,164 @@
+<section id="test-cases" class="card mt-4" aria-labelledby="testCasesHeading">
+    <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <h2 id="testCasesHeading" class="h5 fw-semibold mb-0">
+                <i class="fas fa-vial text-primary me-1" aria-hidden="true"></i> Test Cases &amp; Browser Testing
+            </h2>
+            <span data-verified-badge-slot>
+                {% include 'snippets/partials/verified_badge.html' with verified=verification_summary.verified %}
+            </span>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            {% if verification_summary.total_count > 0 %}
+                <span id="verificationSummaryText" class="small text-muted fw-medium">
+                    {{ verification_summary.required_passed }}/{{ verification_summary.required_total }} required passed
+                    {% if verification_summary.optional_total > 0 %}
+                        &middot; {{ verification_summary.optional_passed }}/{{ verification_summary.optional_total }} optional passed
+                    {% endif %}
+                </span>
+            {% else %}
+                <span id="verificationSummaryText" class="small text-muted">No test cases yet</span>
+            {% endif %}
+
+            {% if can_manage and verification_summary.supported and test_cases %}
+                <button type="button" class="btn btn-primary btn-sm" id="runTestsBtn">
+                    <i class="fas fa-play me-1" aria-hidden="true"></i> Run Tests
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card-body p-3 p-md-4">
+        {% if not verification_summary.supported %}
+            <div class="alert alert-secondary d-flex align-items-start gap-2 mb-3" role="note">
+                <i class="fas fa-info-circle mt-1" aria-hidden="true"></i>
+                <div>
+                    <strong>Browser testing is not supported for {{ snippet.get_language_display }}.</strong>
+                    Automated execution currently runs only for <strong>JavaScript</strong> snippets inside the author's browser Web Worker
+                    (server-side code execution is intentionally disabled for security).
+                </div>
+            </div>
+        {% else %}
+            <p class="small text-muted mb-3">
+                <strong>Browser-executed check:</strong> JavaScript tests run inside the author's browser Web Worker (timeout: 2,000 ms, output limit: 10,000 chars).
+                Django compares submitted output against expected results, but does not independently execute code or prove that the browser ran honestly.
+            </p>
+        {% endif %}
+
+        {% if can_manage %}
+            <div id="testRunnerStatus" class="small mb-3" role="status" aria-live="polite"></div>
+            <form id="runnerCsrfForm" class="d-none">{% csrf_token %}</form>
+        {% endif %}
+
+        {% if test_cases %}
+            <div class="d-flex flex-column gap-3 mb-4">
+                {% for tc in test_cases %}
+                <div class="border rounded p-3 csr-test-case-card" data-test-case-id="{{ tc.pk }}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="fw-semibold small">Test #{{ forloop.counter }}</span>
+                            {% if tc.is_required %}
+                                <span class="badge text-bg-primary">Required</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Optional</span>
+                            {% endif %}
+                            <span data-test-status-slot>
+                                {% if tc.last_status == 'passed' %}
+                                    <span class="badge text-bg-success"><i class="fas fa-check me-1" aria-hidden="true"></i>Passed</span>
+                                {% elif tc.last_status == 'failed' %}
+                                    <span class="badge text-bg-danger"><i class="fas fa-times me-1" aria-hidden="true"></i>Failed</span>
+                                {% elif tc.last_status == 'error' %}
+                                    <span class="badge text-bg-warning"><i class="fas fa-exclamation-triangle me-1" aria-hidden="true"></i>Error</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary"><i class="fas fa-minus me-1" aria-hidden="true"></i>Not Run</span>
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        {% if can_manage %}
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="{% url 'edit_test_case' snippet.pk tc.pk %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-edit" aria-hidden="true"></i> Edit
+                            </a>
+                            <form method="post" action="{% url 'delete_test_case' snippet.pk tc.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="fas fa-trash" aria-hidden="true"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="small text-muted fw-semibold mb-1">Input</div>
+                            <pre class="csr-test-case-io mb-0">{% if tc.input_data %}{{ tc.input_data }}{% else %}(none){% endif %}</pre>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="small text-muted fw-semibold mb-1">Expected Output</div>
+                            <pre class="csr-test-case-io mb-0">{{ tc.expected_output }}</pre>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="{% if tc.last_status == 'not_run' or tc.last_status == 'error' and not tc.last_actual_output %}d-none{% endif %}" data-test-actual-wrap>
+                                <div class="small text-muted fw-semibold mb-1">Actual Output</div>
+                                <pre class="csr-test-case-io mb-0" data-test-actual-output>{% if tc.last_actual_output %}{{ tc.last_actual_output }}{% elif tc.last_status == 'passed' or tc.last_status == 'failed' %}(empty output){% endif %}</pre>
+                            </div>
+                            <div class="{% if not tc.last_error_message %}d-none{% endif %}" data-test-error-wrap>
+                                <div class="small text-danger fw-semibold mb-1">Error</div>
+                                <div class="small text-danger font-monospace text-break" data-test-error-message>{{ tc.last_error_message }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted small mb-{% if can_manage %}4{% else %}0{% endif %}">
+                No test cases have been added for this snippet yet.
+            </p>
+        {% endif %}
+
+        {% if can_manage and test_case_form %}
+            <div class="border-top pt-3">
+                <h3 class="h6 fw-semibold mb-3">
+                    <i class="fas fa-plus-circle text-primary me-1" aria-hidden="true"></i> Add Test Case
+                </h3>
+                <form method="post" action="{% url 'add_test_case' snippet.pk %}" data-loading-form>
+                    {% csrf_token %}
+                    {% if test_case_form.non_field_errors %}
+                        <div class="alert alert-danger">{{ test_case_form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ test_case_form.input_data.id_for_label }}" class="form-label fw-semibold">{{ test_case_form.input_data.label }}</label>
+                            {{ test_case_form.input_data }}
+                            {% if test_case_form.input_data.errors %}
+                                <div class="text-danger small mt-1">{{ test_case_form.input_data.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ test_case_form.expected_output.id_for_label }}" class="form-label fw-semibold">{{ test_case_form.expected_output.label }}</label>
+                            {{ test_case_form.expected_output }}
+                            {% if test_case_form.expected_output.errors %}
+                                <div class="text-danger small mt-1">{{ test_case_form.expected_output.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="form-check">
+                                {{ test_case_form.is_required }}
+                                <label class="form-check-label fw-medium" for="{{ test_case_form.is_required.id_for_label }}">
+                                    {{ test_case_form.is_required.label }}
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-outline-primary btn-sm" data-loading-text="Adding...">
+                                <i class="fas fa-plus me-1" aria-hidden="true"></i> Add Test Case
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</section>

@@ -1,0 +1,87 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}Review Bug-Fix Update - {{ target_version.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-10">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <h1 class="h2 fw-bold mb-1">
+                    <i class="fas fa-code-compare text-warning me-1" aria-hidden="true"></i> Review Bug-Fix Update (v{{ target_version.version_number }})
+                </h1>
+                <p class="text-muted small mb-0 text-break">
+                    Snippet: <strong class="text-body">{{ target_version.title }}</strong>
+                    by {{ notification.source_snippet.user.username }}
+                </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'notifications' %}" class="btn btn-outline-secondary btn-sm">Back to Alerts</a>
+                <a href="{% url 'view_saved_snippet' saved.pk %}" class="btn btn-outline-primary btn-sm">View Saved Copy</a>
+            </div>
+        </div>
+
+        {% if target_version.fix_notes %}
+        <div class="alert alert-warning mb-4" role="note">
+            <strong>Author Bug-Fix Summary:</strong> {{ target_version.fix_notes }}
+        </div>
+        {% endif %}
+
+        {% if saved.has_local_edits %}
+        <div class="alert alert-info mb-4" role="note">
+            <i class="fas fa-shield-alt me-1" aria-hidden="true"></i>
+            <strong>Your library copy has local customizations.</strong>
+            Applying this update will replace your saved copy with v{{ target_version.version_number }}, while preserving your current customized code so you can recover it anytime.
+        </div>
+        {% endif %}
+
+        <div class="card mb-4">
+            <div class="card-header py-3">
+                <h2 class="h6 fw-semibold mb-0">Diff: Your Saved Copy &rarr; Bug-Fix v{{ target_version.version_number }}</h2>
+            </div>
+            <div class="card-body p-3 p-md-4">
+                {% include 'snippets/partials/diff_viewer.html' with diff_data=code_diff %}
+            </div>
+        </div>
+
+        {% if author_diff %}
+        <div class="card mb-4">
+            <div class="card-header py-3">
+                <h2 class="h6 fw-semibold mb-0">
+                    Reference Author Change: v{{ notification.previous_version.version_number }} &rarr; v{{ target_version.version_number }}
+                </h2>
+            </div>
+            <div class="card-body p-3 p-md-4">
+                {% include 'snippets/partials/diff_viewer.html' with diff_data=author_diff %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card border-primary">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-semibold mb-2">Apply Update Safely</h2>
+                <p class="small text-muted mb-3">
+                    Updates are never applied automatically. When you confirm below, your current saved copy is backed up for one-click recovery.
+                </p>
+                <form method="post" action="{% url 'accept_bug_fix_update' notification.pk %}" data-loading-form>
+                    {% csrf_token %}
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="id_confirm_update" name="confirm_update" value="1" required>
+                        <label class="form-check-label fw-medium" for="id_confirm_update">
+                            I have reviewed the diff and want to update my saved library copy to v{{ target_version.version_number }} (with backup preserved).
+                        </label>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary" data-loading-text="Applying Update...">
+                            <i class="fas fa-check me-1" aria-hidden="true"></i> Apply Bug-Fix Update
+                        </button>
+                        <a href="{% url 'view_saved_snippet' saved.pk %}" class="btn btn-outline-secondary">
+                            Keep My Current Copy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

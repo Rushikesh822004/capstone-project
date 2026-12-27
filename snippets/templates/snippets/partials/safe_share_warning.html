@@ -1,0 +1,82 @@
+{% if safe_share_findings %}
+<div class="card border-warning mb-4 safe-share-warning-card" role="alert" aria-live="polite" id="safeShareWarningCard">
+    <div class="card-header bg-warning-subtle text-warning-emphasis border-warning d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+            <h2 class="h6 mb-0 fw-semibold">Safe Share Check: Potential Secrets Detected</h2>
+        </div>
+        <span class="badge text-bg-warning">
+            {{ safe_share_findings|length }} potential issue{{ safe_share_findings|length|pluralize }}
+        </span>
+    </div>
+    <div class="card-body">
+        <p class="mb-2">
+            Public sharing was paused to protect sensitive information. Your snippet has <strong>not</strong> been published publicly.
+            Review the flagged lines below before confirming public access, or save the snippet as private instead.
+        </p>
+        <p class="small text-body-secondary mb-3">
+            Note: Safe Share Check is an automated warning helper using pattern and entropy heuristics; it may miss secrets or flag benign high-entropy values.
+        </p>
+
+        {% if safe_share_error %}
+            <div class="alert alert-danger py-2 px-3 small mb-3" role="alert">
+                <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>{{ safe_share_error }}
+            </div>
+        {% endif %}
+
+        <div class="table-responsive mb-3">
+            <table class="table table-sm align-middle mb-0 safe-share-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Severity</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Line</th>
+                        <th scope="col">Masked Preview</th>
+                        <th scope="col">Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for finding in safe_share_findings %}
+                    <tr>
+                        <td>
+                            {% if finding.severity == 'high' %}
+                                <span class="badge text-bg-danger">High</span>
+                            {% elif finding.severity == 'medium' %}
+                                <span class="badge text-bg-warning">Medium</span>
+                            {% else %}
+                                <span class="badge text-bg-secondary">Low</span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-medium">{{ finding.category }}</td>
+                        <td class="text-nowrap">Line {{ finding.line_number }}</td>
+                        <td><code class="safe-share-preview text-break">{{ finding.masked_preview }}</code></td>
+                        <td class="small text-body-secondary">{{ finding.explanation }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <input type="hidden" name="safe_share_scan_digest" value="{{ safe_share_scan_digest }}">
+
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="id_confirm_public_share" name="confirm_public_share" value="1">
+            <label class="form-check-label fw-medium" for="id_confirm_public_share">
+                I have reviewed {{ safe_share_findings|length }} potential finding{{ safe_share_findings|length|pluralize }} and confirm it is safe to share this snippet publicly.
+            </label>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-safe-share-review>
+                <i class="fa-solid fa-pen-to-square me-1" aria-hidden="true"></i>Review &amp; Fix Code
+            </button>
+            <button type="submit" name="save_private" value="1" class="btn btn-outline-primary btn-sm" data-loading-text="Saving private...">
+                <i class="fa-solid fa-lock me-1" aria-hidden="true"></i>Save as Private Instead
+            </button>
+            <button type="submit" name="confirm_public_submit" value="1" class="btn btn-warning btn-sm fw-semibold" data-loading-text="Publishing...">
+                <i class="fa-solid fa-globe me-1" aria-hidden="true"></i>Confirm &amp; Share Publicly
+            </button>
+        </div>
+    </div>
+</div>
+{% endif %}

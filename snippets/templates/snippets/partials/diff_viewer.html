@@ -1,0 +1,15 @@
+{% if diff_data and diff_data.has_changes %}
+    <div class="d-flex flex-wrap gap-2 mb-2 small">
+        <span class="badge text-bg-success">+{{ diff_data.added_count }} added</span>
+        <span class="badge text-bg-danger">-{{ diff_data.removed_count }} removed</span>
+    </div>
+    <div class="csr-diff-box" role="region" aria-label="Code comparison diff">
+        {% for row in diff_data.rows %}
+            <div class="csr-diff-line csr-diff-{{ row.kind }}">{{ row.text }}</div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-secondary mb-0">
+        No line differences in code between these two versions.
+    </div>
+{% endif %}

@@ -1,0 +1,164 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}My Library - Code Snippet Repository{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-1">
+            <i class="fas fa-bookmark text-primary me-1" aria-hidden="true"></i> My Library
+        </h1>
+        <p class="text-muted small mb-0">
+            Personal copies of public snippets you saved. Updates never overwrite your copy automatically.
+        </p>
+    </div>
+    <a href="{% url 'explore' %}" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-compass me-1" aria-hidden="true"></i> Explore Public Snippets
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body p-3">
+        <form method="get" class="row g-2 align-items-center" role="search" aria-label="Filter saved snippets">
+            <div class="col-md-6">
+                <label for="librarySearch" class="visually-hidden">Search saved library snippets</label>
+                <input type="text" id="librarySearch" name="search" class="form-control" placeholder="Search saved snippets..." value="{{ search_query }}">
+            </div>
+            <div class="col-md-4">
+                <label for="libraryLanguage" class="visually-hidden">Filter by language</label>
+                <select id="libraryLanguage" name="language" class="form-select">
+                    <option value="">All Languages</option>
+                    {% for value, label in all_languages %}
+                        <option value="{{ value }}" {% if language_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </div>
+            {% if search_query or language_filter %}
+            <div class="col-12 pt-1">
+                <a href="{% url 'my_library' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-times" aria-hidden="true"></i> Clear Filters
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    {% for saved in saved_snippets %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card snippet-card h-100">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <span class="badge bg-primary">{{ saved.get_language_display }}</span>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% if saved.saved_version %}
+                            <span class="badge text-bg-secondary">v{{ saved.saved_version.version_number }}</span>
+                        {% endif %}
+                        {% if saved.has_local_edits %}
+                            <span class="badge text-bg-info">Customized</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <h2 class="h5 card-title fw-semibold text-break mb-1">
+                    <a href="{% url 'view_saved_snippet' saved.pk %}" class="text-decoration-none text-reset">
+                        {{ saved.title }}
+                    </a>
+                </h2>
+                <p class="small text-muted mb-2">
+                    Source author: {{ saved.source_author_name|default:"Unknown" }}
+                    {% if not saved.is_source_available %}
+                        &middot; <span class="text-warning-emphasis">Source unavailable / private</span>
+                    {% endif %}
+                </p>
+
+                {% if saved.active_recall_notification %}
+                    <div class="alert alert-warning py-2 px-2 small mb-2" role="note">
+                        <i class="fas fa-wrench me-1" aria-hidden="true"></i>
+                        Bug-fix v{{ saved.active_recall_notification.target_version.version_number }} available.
+                        <a href="{% url 'review_bug_fix_update' saved.active_recall_notification.pk %}" class="alert-link">Review Diff</a>
+                    </div>
+                {% endif %}
+
+                {% if saved.description %}
+                    <p class="card-text small text-muted text-break mb-3">{{ saved.description|truncatewords:15 }}</p>
+                {% endif %}
+                <p class="card-text mt-auto mb-0 small text-muted">
+                    Saved {{ saved.created_at|date:"M d, Y" }}
+                </p>
+            </div>
+            <div class="card-footer bg-transparent border-top d-flex flex-wrap gap-1">
+                <a href="{% url 'view_saved_snippet' saved.pk %}" class="btn btn-sm btn-outline-primary flex-grow-1">Open</a>
+                <a href="{% url 'edit_saved_snippet' saved.pk %}" class="btn btn-sm btn-outline-secondary">Edit Copy</a>
+                <form method="post" action="{% url 'remove_from_library' saved.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Remove {{ saved.title }} from library" title="Remove">
+                        <i class="fas fa-trash" aria-hidden="true"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body py-5 text-center">
+                {% if search_query or language_filter %}
+                    <h2 class="h5 fw-semibold mb-2">No saved snippets found</h2>
+                    <p class="text-muted small mb-3">No saved snippets in your library match your current search or filter criteria.</p>
+                    <a href="{% url 'my_library' %}" class="btn btn-outline-secondary btn-sm">Clear Filters</a>
+                {% else %}
+                    <h2 class="h5 fw-semibold mb-2">Your library is empty</h2>
+                    <p class="text-muted small mb-3">Save public snippets from Explore to keep personal editable copies and receive bug-fix recall alerts.</p>
+                    <a href="{% url 'explore' %}" class="btn btn-primary btn-sm">Explore Public Snippets</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if saved_snippets.has_other_pages %}
+<nav aria-label="My Library pagination" class="mt-2 mb-4">
+    <ul class="pagination justify-content-center flex-wrap gap-1 mb-0">
+        {% if saved_snippets.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ saved_snippets.previous_page_number }}">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link" aria-disabled="true">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
+                </span>
+            </li>
+        {% endif %}
+
+        <li class="page-item">
+            <span class="page-link csr-page-indicator" aria-current="page">
+                Page {{ saved_snippets.number }} of {{ saved_snippets.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if saved_snippets.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ saved_snippets.next_page_number }}">
+                    Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link" aria-disabled="true">
+                    Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </span>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
