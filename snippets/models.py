@@ -57,6 +57,25 @@ class CodeSnippet(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['user', '-created_at'], name='snippet_user_created_idx'),
+            models.Index(fields=['user', 'language', '-created_at'], name='snippet_user_lang_created_idx'),
+        ]
+
+    def save(self, *args, **kwargs):
+        """Rotate share_token whenever an existing snippet's public visibility changes."""
+        if not self._state.adding and self.pk is not None:
+            previous_is_public = (
+                CodeSnippet.objects.filter(pk=self.pk)
+                .values_list('is_public', flat=True)
+                .first()
+            )
+            if previous_is_public is not None and previous_is_public != self.is_public:
+                self.share_token = uuid.uuid4()
+                update_fields = kwargs.get('update_fields')
+                if update_fields is not None:
+                    kwargs['update_fields'] = set(update_fields) | {'share_token'}
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.title} - {self.language}"

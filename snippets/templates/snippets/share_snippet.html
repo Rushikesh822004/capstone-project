@@ -1,42 +1,47 @@
 {% extends 'snippets/base.html' %}
 
+{% load static %}
 {% block title %}{{ snippet.title }} - Shared Snippet{% endblock %}
+
+{% block extra_css %}
+{% include 'snippets/partials/prism_css.html' %}
+{% endblock %}
 
 {% block content %}
 <div class="row">
     <div class="col-lg-10 mx-auto">
         <div class="card">
             <div class="card-header bg-success text-white">
-                <h3 class="mb-0">
-                    <i class="fas fa-share-alt"></i> Shared Code Snippet
-                </h3>
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-share-alt" aria-hidden="true"></i> Shared Code Snippet
+                </h1>
             </div>
             <div class="card-body">
                 <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i> 
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
                     This is a publicly shared code snippet. You can view it but cannot edit or delete it.
                 </div>
                 
-                <h4 class="mb-3">{{ snippet.title }}</h4>
+                <h2 class="h4 mb-3 text-break">{{ snippet.title }}</h2>
                 
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <p class="mb-2">
-                            <strong><i class="fas fa-user"></i> Author:</strong> 
+                            <strong><i class="fas fa-user" aria-hidden="true"></i> Author:</strong>
                             {{ snippet.user.username }}
                         </p>
                         <p class="mb-2">
-                            <strong><i class="fas fa-code"></i> Language:</strong> 
+                            <strong><i class="fas fa-code" aria-hidden="true"></i> Language:</strong>
                             <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
                         </p>
                     </div>
                     <div class="col-md-6">
                         <p class="mb-2">
-                            <strong><i class="far fa-clock"></i> Created:</strong> 
+                            <strong><i class="far fa-clock" aria-hidden="true"></i> Created:</strong>
                             {{ snippet.created_at|date:"F d, Y" }}
                         </p>
                         {% if snippet.tags %}
-                        <p class="mb-2"><strong><i class="fas fa-tags"></i> Tags:</strong></p>
+                        <p class="mb-2"><strong><i class="fas fa-tags" aria-hidden="true"></i> Tags:</strong></p>
                         <div>
                             {% for tag in snippet.get_tags_list %}
                                 <span class="badge bg-secondary tag-badge">{{ tag }}</span>
@@ -48,25 +53,34 @@
                 
                 {% if snippet.description %}
                 <div class="mb-3">
-                    <strong><i class="fas fa-align-left"></i> Description:</strong>
-                    <p class="mt-2">{{ snippet.description }}</p>
+                    <strong><i class="fas fa-align-left" aria-hidden="true"></i> Description:</strong>
+                    <p class="mt-2 text-break">{{ snippet.description }}</p>
                 </div>
                 {% endif %}
                 
                 <div class="mb-3">
-                    <strong><i class="fas fa-code"></i> Code:</strong>
-                    <div class="code-block mt-2">
-                        <pre><code class="language-{{ snippet.language }}">{{ snippet.code }}</code></pre>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <strong><i class="fas fa-code" aria-hidden="true"></i> Code:</strong>
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="copyCodeFeedback" class="small" role="status" aria-live="polite"></span>
+                            <button class="btn btn-sm btn-outline-secondary" type="button" id="copyCodeBtn" data-copy-target="snippetRawCode" data-feedback-target="copyCodeFeedback">
+                                <i class="fas fa-copy" aria-hidden="true"></i> Copy Code
+                            </button>
+                        </div>
                     </div>
+                    <div class="code-block mt-2">
+                        <pre class="line-numbers"><code class="language-{{ snippet.language|lower }}">{{ snippet.code }}</code></pre>
+                    </div>
+                    {{ snippet.code|json_script:"snippetRawCode" }}
                 </div>
                 
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                     <a href="{% url 'home' %}" class="btn btn-secondary">
-                        <i class="fas fa-home"></i> Go to Home
+                        <i class="fas fa-home" aria-hidden="true"></i> Go to Home
                     </a>
                     {% if not user.is_authenticated %}
                     <a href="{% url 'register' %}" class="btn btn-primary">
-                        <i class="fas fa-user-plus"></i> Create Your Own Account
+                        <i class="fas fa-user-plus" aria-hidden="true"></i> Create Your Own Account
                     </a>
                     {% endif %}
                 </div>
@@ -74,4 +88,9 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+{% include 'snippets/partials/prism_js.html' %}
+<script src="{% static 'js/clipboard.js' %}"></script>
 {% endblock %}

@@ -1,35 +1,40 @@
 {% extends 'snippets/base.html' %}
 
+{% load static %}
 {% block title %}{{ snippet.title }} - Code Snippet Repository{% endblock %}
+
+{% block extra_css %}
+{% include 'snippets/partials/prism_css.html' %}
+{% endblock %}
 
 {% block content %}
 <div class="row">
     <div class="col-lg-10 mx-auto">
         <div class="card">
             <div class="card-header bg-primary text-white">
-                <h3 class="mb-0">
-                    <i class="fas fa-file-code"></i> {{ snippet.title }}
-                </h3>
+                <h1 class="h3 mb-0 text-break">
+                    <i class="fas fa-file-code" aria-hidden="true"></i> {{ snippet.title }}
+                </h1>
             </div>
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <p class="mb-2">
-                            <strong><i class="fas fa-code"></i> Language:</strong>
+                            <strong><i class="fas fa-code" aria-hidden="true"></i> Language:</strong>
                             <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
                         </p>
                         <p class="mb-2">
-                            <strong><i class="far fa-clock"></i> Created:</strong>
+                            <strong><i class="far fa-clock" aria-hidden="true"></i> Created:</strong>
                             {{ snippet.created_at|date:"F d, Y \\a\\t h:i A" }}
                         </p>
                         <p class="mb-2">
-                            <strong><i class="fas fa-edit"></i> Last Updated:</strong>
+                            <strong><i class="fas fa-edit" aria-hidden="true"></i> Last Updated:</strong>
                             {{ snippet.updated_at|date:"F d, Y \\a\\t h:i A" }}
                         </p>
                     </div>
                     <div class="col-md-6">
                         {% if snippet.tags %}
-                        <p class="mb-2"><strong><i class="fas fa-tags"></i> Tags:</strong></p>
+                        <p class="mb-2"><strong><i class="fas fa-tags" aria-hidden="true"></i> Tags:</strong></p>
                         <div class="mb-2">
                             {% for tag in snippet.get_tags_list %}
                                 <span class="badge bg-secondary tag-badge">{{ tag }}</span>
@@ -38,45 +43,54 @@
                         {% endif %}
 
                         {% if snippet.is_public %}
-                        <p class="mb-2">
-                            <strong><i class="fas fa-share-alt"></i> Share Link:</strong>
-                        </p>
-                        <div class="input-group mb-2">
+                        <label for="shareLink" class="form-label fw-bold mb-2">
+                            <i class="fas fa-share-alt" aria-hidden="true"></i> Share Link:
+                        </label>
+                        <div class="input-group mb-1">
                             <input type="text" class="form-control" id="shareLink" value="{{ request.scheme }}://{{ request.get_host }}{% url 'share_snippet' snippet.share_token %}" readonly>
-                            <button class="btn btn-outline-secondary" type="button" onclick="copyShareLink()">
-                                <i class="fas fa-copy"></i> Copy
+                            <button class="btn btn-outline-secondary" type="button" id="copyShareLinkBtn" data-copy-input="shareLink" data-feedback-target="shareLinkFeedback">
+                                <i class="fas fa-copy" aria-hidden="true"></i> Copy
                             </button>
                         </div>
+                        <div id="shareLinkFeedback" class="small" role="status" aria-live="polite"></div>
                         {% endif %}
                     </div>
                 </div>
 
                 {% if snippet.description %}
                 <div class="mb-3">
-                    <strong><i class="fas fa-align-left"></i> Description:</strong>
-                    <p class="mt-2">{{ snippet.description }}</p>
+                    <strong><i class="fas fa-align-left" aria-hidden="true"></i> Description:</strong>
+                    <p class="mt-2 text-break">{{ snippet.description }}</p>
                 </div>
                 {% endif %}
 
                 <div class="mb-3">
-                    <strong><i class="fas fa-code"></i> Code:</strong>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <strong><i class="fas fa-code" aria-hidden="true"></i> Code:</strong>
+                        <div class="d-flex align-items-center gap-2">
+                            <span id="copyCodeFeedback" class="small" role="status" aria-live="polite"></span>
+                            <button class="btn btn-sm btn-outline-secondary" type="button" id="copyCodeBtn" data-copy-target="snippetRawCode" data-feedback-target="copyCodeFeedback">
+                                <i class="fas fa-copy" aria-hidden="true"></i> Copy Code
+                            </button>
+                        </div>
+                    </div>
                     <div class="code-block mt-2">
-                        
                         <pre class="line-numbers"><code class="language-{{ snippet.language|lower }}">{{ snippet.code }}</code></pre>
                     </div>
+                    {{ snippet.code|json_script:"snippetRawCode" }}
                 </div>
                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                     <a href="{% url 'dashboard' %}" class="btn btn-secondary">
-                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Dashboard
                     </a>
                     <a href="{% url 'download_snippet' snippet.pk %}" class="btn btn-success">
-                        <i class="fas fa-download"></i> Download
+                        <i class="fas fa-download" aria-hidden="true"></i> Download
                     </a>
                     <a href="{% url 'edit_snippet' snippet.pk %}" class="btn btn-warning">
-                        <i class="fas fa-edit"></i> Edit
+                        <i class="fas fa-edit" aria-hidden="true"></i> Edit
                     </a>
                     <a href="{% url 'delete_snippet' snippet.pk %}" class="btn btn-danger">
-                        <i class="fas fa-trash"></i> Delete
+                        <i class="fas fa-trash" aria-hidden="true"></i> Delete
                     </a>
                 </div>
             </div>
@@ -84,16 +98,9 @@
     </div>
 </div>
 
-<script>
-function copyShareLink() {
-    var copyText = document.getElementById("shareLink");
-    copyText.select();
-    copyText.setSelectionRange(0, 99999);
-    navigator.clipboard.writeText(copyText.value);
-    alert("Share link copied to clipboard!");
-}
+{% endblock %}
 
-// NOTE: Redundant Prism.highlightAll() script block has been removed, 
-// as the necessary function call is already in base.html.
-</script>
+{% block extra_js %}
+{% include 'snippets/partials/prism_js.html' %}
+<script src="{% static 'js/clipboard.js' %}"></script>
 {% endblock %}

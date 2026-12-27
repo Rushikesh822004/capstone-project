@@ -1,0 +1,32 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}Bad Request (400) - Code Snippet Repository{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-warning shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h1 class="h4 mb-0">
+                    <i class="fas fa-exclamation-circle" aria-hidden="true"></i> Bad Request (400)
+                </h1>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    Your browser sent a request that the server could not understand. Please verify the address or form data and try again.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'home' %}" class="btn btn-primary">
+                        <i class="fas fa-home" aria-hidden="true"></i> Go to Home
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-tachometer-alt" aria-hidden="true"></i> Dashboard
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

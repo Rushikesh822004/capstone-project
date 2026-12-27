@@ -5,12 +5,14 @@
 {% block content %}
 <div class="row mb-4">
     <div class="col-12">
-        <h2 class="mb-4">
-            <i class="fas fa-home"></i> My Code Snippets
-            <a href="{% url 'add_snippet' %}" class="btn btn-primary float-end">
-                <i class="fas fa-plus"></i> Add New Snippet
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h1 class="h2 mb-0">
+                <i class="fas fa-home" aria-hidden="true"></i> My Code Snippets
+            </h1>
+            <a href="{% url 'add_snippet' %}" class="btn btn-primary">
+                <i class="fas fa-plus" aria-hidden="true"></i> Add New Snippet
             </a>
-        </h2>
+        </div>
     </div>
 </div>
 
@@ -18,62 +20,40 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <form method="get" class="row g-3">
+                <form method="get" class="row g-3" role="search" aria-label="Search and filter snippets">
                     <div class="col-md-4">
-                        <input type="text" name="search" class="form-control" placeholder="Search by title, description, or tags..." value="{{ search_query }}">
+                        <label for="dashboardSearch" class="visually-hidden">Search snippets by title, description, or tags</label>
+                        <input type="text" id="dashboardSearch" name="search" class="form-control" placeholder="Search by title, description, or tags..." value="{{ search_query }}">
                     </div>
 
                     <div class="col-md-3">
-                        <select name="language" class="form-select">
+                        <label for="dashboardLanguage" class="visually-hidden">Filter by programming language</label>
+                        <select id="dashboardLanguage" name="language" class="form-select">
                             <option value="">All Languages</option>
-                            <option value="markup">HTML / XML</option>
-                            <option value="css">CSS</option>
-                            <option value="javascript">JavaScript</option>
-                            <option value="typescript">TypeScript</option>
-                            <option value="jsx">JSX</option>
-                            <option value="tsx">TSX</option>
-                            <option value="python">Python</option>
-                            <option value="java">Java</option>
-                            <option value="c">C</option>
-                            <option value="cpp">C++</option>
-                            <option value="csharp">C#</option>
-                            <option value="objectivec">Objective-C</option>
-                            <option value="go">Go</option>
-                            <option value="rust">Rust</option>
-                            <option value="sql">SQL</option>
-                            <option value="json">JSON</option>
-                            <option value="bash">Bash</option>
-                            <option value="shell">Shell</option>
-                            <option value="sh">sh</option>
-                            <option value="markdown">Markdown</option>
-                            <option value="ruby">Ruby</option>
-                            <option value="php">PHP</option>
-                            <option value="kotlin">Kotlin</option>
-                            <option value="scala">Scala</option>
-                            <option value="yaml">YAML</option>
-                            <option value="ini">INI</option>
-                            <option value="docker">Dockerfile</option>
-                            <option value="r">R</option>
-                            <option value="matlab">MATLAB</option>
-                            <option value="julia">Julia</option>
-                            <option value="perl">Perl</option>
-                            <option value="lua">Lua</option>
-                            <option value="powershell">PowerShell</option>
-                            <option value="graphql">GraphQL</option>
-                            <option value="makefile">Makefile</option>
-                            <option value="text">Plain Text</option>
+                            {% for value, label in all_languages %}
+                                <option value="{{ value }}" {% if language_filter == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
                         </select>
                     </div>
 
                     <div class="col-md-3">
-                        <input type="text" name="tag" class="form-control" placeholder="Filter by tag..." value="{{ tag_filter }}">
+                        <label for="dashboardTag" class="visually-hidden">Filter by tag</label>
+                        <input type="text" id="dashboardTag" name="tag" class="form-control" placeholder="Filter by tag..." value="{{ tag_filter }}">
                     </div>
 
                     <div class="col-md-2">
                         <button type="submit" class="btn btn-success w-100">
-                            <i class="fas fa-search"></i> Search
+                            <i class="fas fa-search" aria-hidden="true"></i> Search
                         </button>
                     </div>
+
+                    {% if search_query or language_filter or tag_filter %}
+                    <div class="col-12">
+                        <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-times" aria-hidden="true"></i> Clear Filters
+                        </a>
+                    </div>
+                    {% endif %}
                 </form>
             </div>
         </div>
@@ -86,20 +66,20 @@
         <div class="col-md-6 col-lg-4 mb-4">
             <div class="card snippet-card h-100">
                 <div class="card-body">
-                    <h5 class="card-title">
-                        <i class="fas fa-file-code"></i> {{ snippet.title }}
-                    </h5>
-                    <h6 class="card-subtitle mb-2 text-muted">
+                    <h2 class="h5 card-title text-break">
+                        <i class="fas fa-file-code" aria-hidden="true"></i> {{ snippet.title }}
+                    </h2>
+                    <p class="card-subtitle mb-2 text-muted">
                         <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
                         {% if snippet.is_public %}
                             <span class="badge bg-success">
-                                <i class="fas fa-share-alt"></i> Public
+                                <i class="fas fa-share-alt" aria-hidden="true"></i> Public
                             </span>
                         {% endif %}
-                    </h6>
+                    </p>
 
                     {% if snippet.description %}
-                        <p class="card-text small">{{ snippet.description|truncatewords:15 }}</p>
+                        <p class="card-text small text-break">{{ snippet.description|truncatewords:15 }}</p>
                     {% endif %}
 
                     {% if snippet.tags %}
@@ -112,23 +92,23 @@
 
                     <p class="card-text">
                         <small class="text-muted">
-                            <i class="far fa-clock"></i> {{ snippet.created_at|date:"M d, Y" }}
+                            <i class="far fa-clock" aria-hidden="true"></i> {{ snippet.created_at|date:"M d, Y" }}
                         </small>
                     </p>
                 </div>
                 <div class="card-footer bg-transparent">
-                    <div class="btn-group w-100" role="group">
+                    <div class="btn-group w-100" role="group" aria-label="Actions for {{ snippet.title }}">
                         <a href="{% url 'view_snippet' snippet.pk %}" class="btn btn-sm btn-outline-primary">
-                            <i class="fas fa-eye"></i> View
+                            <i class="fas fa-eye" aria-hidden="true"></i> View
                         </a>
-                        <a href="{% url 'edit_snippet' snippet.pk %}" class="btn btn-sm btn-outline-warning">
-                            <i class="fas fa-edit"></i> Edit
+                        <a href="{% url 'edit_snippet' snippet.pk %}" class="btn btn-sm btn-outline-dark">
+                            <i class="fas fa-edit" aria-hidden="true"></i> Edit
                         </a>
-                        <a href="{% url 'download_snippet' snippet.pk %}" class="btn btn-sm btn-outline-success">
-                            <i class="fas fa-download"></i>
+                        <a href="{% url 'download_snippet' snippet.pk %}" class="btn btn-sm btn-outline-success" aria-label="Download {{ snippet.title }}" title="Download {{ snippet.title }}">
+                            <i class="fas fa-download" aria-hidden="true"></i>
                         </a>
-                        <a href="{% url 'delete_snippet' snippet.pk %}" class="btn btn-sm btn-outline-danger">
-                            <i class="fas fa-trash"></i>
+                        <a href="{% url 'delete_snippet' snippet.pk %}" class="btn btn-sm btn-outline-danger" aria-label="Delete {{ snippet.title }}" title="Delete {{ snippet.title }}">
+                            <i class="fas fa-trash" aria-hidden="true"></i>
                         </a>
                     </div>
                 </div>
@@ -138,12 +118,58 @@
     {% else %}
         <div class="col-12">
             <div class="alert alert-info text-center">
-                <h4><i class="fas fa-info-circle"></i> No snippets found</h4>
-                <p>You haven't created any code snippets yet. 
-                    <a href="{% url 'add_snippet' %}">Add your first snippet</a> to get started!
-                </p>
+                <h2 class="h4"><i class="fas fa-info-circle" aria-hidden="true"></i> No snippets found</h2>
+                {% if search_query or language_filter or tag_filter %}
+                    <p>No snippets match your current search or filter criteria.
+                        <a href="{% url 'dashboard' %}">Clear filters</a> to view all snippets.
+                    </p>
+                {% else %}
+                    <p>You haven't created any code snippets yet.
+                        <a href="{% url 'add_snippet' %}">Add your first snippet</a> to get started!
+                    </p>
+                {% endif %}
             </div>
         </div>
     {% endif %}
 </div>
+
+{% if snippets.has_other_pages %}
+<nav aria-label="Snippet pagination" class="mt-2 mb-4">
+    <ul class="pagination justify-content-center flex-wrap gap-1 mb-0">
+        {% if snippets.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ snippets.previous_page_number }}">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link" aria-disabled="true">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
+                </span>
+            </li>
+        {% endif %}
+
+        <li class="page-item">
+            <span class="page-link text-dark bg-light" aria-current="page">
+                Page {{ snippets.number }} of {{ snippets.paginator.num_pages }}
+            </span>
+        </li>
+
+        {% if snippets.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ snippets.next_page_number }}">
+                    Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link" aria-disabled="true">
+                    Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </span>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
 {% endblock %}

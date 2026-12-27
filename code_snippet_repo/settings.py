@@ -10,7 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+from django.contrib.messages import constants as message_constants
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,13 +23,29 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'REDACTED_HISTORICAL_SECRET'
-
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').strip().lower() in ('1', 'true', 'yes', 'on')
 
-ALLOWED_HOSTS = ['*']
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if DEBUG:
+        # Ephemeral dev-only key avoids committing secrets while keeping local dev convenient.
+        SECRET_KEY = get_random_secret_key()
+    else:
+        raise ImproperlyConfigured('DJANGO_SECRET_KEY environment variable must be set when DEBUG is False.')
+
+_allowed_hosts = os.environ.get('DJANGO_ALLOWED_HOSTS', '')
+if _allowed_hosts:
+    ALLOWED_HOSTS = [host.strip() for host in _allowed_hosts.split(',') if host.strip()]
+elif DEBUG:
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]']
+else:
+    raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS environment variable must be set when DEBUG is False.')
+
+_csrf_trusted_origins = os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '')
+if _csrf_trusted_origins:
+    CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in _csrf_trusted_origins.split(',') if origin.strip()]
 
 
 # Application definition
@@ -77,6 +97,9 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        'OPTIONS': {
+            'timeout': int(os.environ.get('DJANGO_SQLITE_TIMEOUT', '20')),
+        },
     }
 }
 
@@ -128,3 +151,113 @@ LOGOUT_REDIRECT_URL = 'home'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Cache backend (process-local memory cache; shared backend such as Redis is needed for multi-worker rate limiting)
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'code-snippet-repo-cache',
+    }
+}
+
+# Dashboard pagination configuration
+DASHBOARD_SNIPPETS_PER_PAGE = int(os.environ.get('DJANGO_DASHBOARD_PAGE_SIZE', '10'))
+
+# Authentication and registration rate-limiting configuration
+LOGIN_RATE_LIMIT_MAX_ATTEMPTS = int(os.environ.get('DJANGO_LOGIN_RATE_LIMIT_MAX_ATTEMPTS', '5'))
+LOGIN_RATE_LIMIT_IP_MAX_ATTEMPTS = int(os.environ.get('DJANGO_LOGIN_RATE_LIMIT_IP_MAX_ATTEMPTS', '20'))
+LOGIN_RATE_LIMIT_WINDOW_SECONDS = int(os.environ.get('DJANGO_LOGIN_RATE_LIMIT_WINDOW_SECONDS', '300'))
+REGISTER_RATE_LIMIT_MAX_ATTEMPTS = int(os.environ.get('DJANGO_REGISTER_RATE_LIMIT_MAX_ATTEMPTS', '10'))
+REGISTER_RATE_LIMIT_WINDOW_SECONDS = int(os.environ.get('DJANGO_REGISTER_RATE_LIMIT_WINDOW_SECONDS', '600'))
+
+# Cookie, header, session, and HTTPS security configuration
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_AGE = int(os.environ.get('DJANGO_SESSION_COOKIE_AGE', '86400'))
+SESSION_EXPIRE_AT_BROWSER_CLOSE = os.environ.get('DJANGO_SESSION_EXPIRE_AT_BROWSER_CLOSE', 'False').strip().lower() in ('1', 'true', 'yes', 'on')
+CSRF_COOKIE_SAMESITE = 'Lax'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'same-origin'
+
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = os.environ.get('DJANGO_SECURE_SSL_REDIRECT', 'True').strip().lower() in ('1', 'true', 'yes', 'on')
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '31536000'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = os.environ.get('DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS', 'False').strip().lower() in ('1', 'true', 'yes', 'on')
+    SECURE_HSTS_PRELOAD = os.environ.get('DJANGO_SECURE_HSTS_PRELOAD', 'False').strip().lower() in ('1', 'true', 'yes', 'on')
+    if os.environ.get('DJANGO_USE_X_FORWARDED_PROTO', 'False').strip().lower() in ('1', 'true', 'yes', 'on'):
+        SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+else:
+    SESSION_COOKIE_SECURE = False
+    CSRF_COOKIE_SECURE = False
+    SECURE_SSL_REDIRECT = False
+    SECURE_HSTS_SECONDS = 0
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
+
+# Map Django ERROR message tag to Bootstrap 5 'danger' alert class
+MESSAGE_TAGS = {
+    message_constants.ERROR: 'danger',
+}
+
+# Structured console logging using Python's standard logging facilities
+_VALID_LOG_LEVELS = {'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'}
+
+
+def _get_log_level(env_var, default):
+    level = os.environ.get(env_var, default).strip().upper()
+    return level if level in _VALID_LOG_LEVELS else default
+
+
+APP_LOG_LEVEL = _get_log_level('DJANGO_LOG_LEVEL', 'INFO')
+FRAMEWORK_LOG_LEVEL = _get_log_level('DJANGO_FRAMEWORK_LOG_LEVEL', 'INFO')
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'standard': {
+            'format': '[{asctime}] {levelname} {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'standard',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'WARNING',
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': FRAMEWORK_LOG_LEVEL,
+            'propagate': False,
+        },
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'django.security': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'django.db.backends': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'snippets': {
+            'handlers': ['console'],
+            'level': APP_LOG_LEVEL,
+            'propagate': False,
+        },
+    },
+}

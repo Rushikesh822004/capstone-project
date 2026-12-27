@@ -1,0 +1,36 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}Access Denied (403) - Code Snippet Repository{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h1 class="h4 mb-0">
+                    <i class="fas fa-ban" aria-hidden="true"></i> Access Denied (403)
+                </h1>
+            </div>
+            <div class="card-body">
+                <p class="mb-4">
+                    You do not have permission to access this resource or perform this action.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'home' %}" class="btn btn-primary">
+                        <i class="fas fa-home" aria-hidden="true"></i> Go to Home
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-tachometer-alt" aria-hidden="true"></i> Dashboard
+                    </a>
+                    {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

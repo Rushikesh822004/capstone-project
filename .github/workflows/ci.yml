@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Django CI (Python 3.11)
+    runs-on: ubuntu-latest
+
+    env:
+      DJANGO_DEBUG: "True"
+      DJANGO_SECRET_KEY: "ci-only-ephemeral-secret-key-not-for-production-0123456789abcdef"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,[::1]"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies from lockfile
+        run: uv sync --locked
+
+      - name: Run Django system checks
+        run: uv run --no-sync python manage.py check
+
+      - name: Verify migrations are up to date
+        run: uv run --no-sync python manage.py makemigrations --check --dry-run
+
+      - name: Run Django test suite
+        run: uv run --no-sync python manage.py test --verbosity=2

@@ -7,11 +7,14 @@
     <div class="col-lg-10 mx-auto">
         <div class="card">
             <div class="card-header bg-warning">
-                <h3 class="mb-0"><i class="fas fa-edit"></i> Edit Code Snippet</h3>
+                <h1 class="h3 mb-0"><i class="fas fa-edit" aria-hidden="true"></i> Edit Code Snippet</h1>
             </div>
             <div class="card-body">
                 <form method="post">
                     {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
                     
                     <div class="mb-3">
                         <label for="{{ form.title.id_for_label }}" class="form-label">Title *</label>
@@ -23,45 +26,7 @@
                     
                     <div class="mb-3">
                         <label for="{{ form.language.id_for_label }}" class="form-label">Programming Language *</label>
-                        <select name="language" id="{{ form.language.id_for_label }}" class="form-select" required>
-                            <option value="" disabled>Select a language</option>
-                            <option value="markup" {% if snippet.language == "markup" %}selected{% endif %}>HTML / XML</option>
-                            <option value="css" {% if snippet.language == "css" %}selected{% endif %}>CSS</option>
-                            <option value="javascript" {% if snippet.language == "javascript" %}selected{% endif %}>JavaScript</option>
-                            <option value="typescript" {% if snippet.language == "typescript" %}selected{% endif %}>TypeScript</option>
-                            <option value="jsx" {% if snippet.language == "jsx" %}selected{% endif %}>JSX</option>
-                            <option value="tsx" {% if snippet.language == "tsx" %}selected{% endif %}>TSX</option>
-                            <option value="python" {% if snippet.language == "python" %}selected{% endif %}>Python</option>
-                            <option value="java" {% if snippet.language == "java" %}selected{% endif %}>Java</option>
-                            <option value="c" {% if snippet.language == "c" %}selected{% endif %}>C</option>
-                            <option value="cpp" {% if snippet.language == "cpp" %}selected{% endif %}>C++</option>
-                            <option value="csharp" {% if snippet.language == "csharp" %}selected{% endif %}>C#</option>
-                            <option value="objectivec" {% if snippet.language == "objectivec" %}selected{% endif %}>Objective-C</option>
-                            <option value="go" {% if snippet.language == "go" %}selected{% endif %}>Go</option>
-                            <option value="rust" {% if snippet.language == "rust" %}selected{% endif %}>Rust</option>
-                            <option value="sql" {% if snippet.language == "sql" %}selected{% endif %}>SQL</option>
-                            <option value="json" {% if snippet.language == "json" %}selected{% endif %}>JSON</option>
-                            <option value="bash" {% if snippet.language == "bash" %}selected{% endif %}>Bash</option>
-                            <option value="shell" {% if snippet.language == "shell" %}selected{% endif %}>Shell</option>
-                            <option value="sh" {% if snippet.language == "sh" %}selected{% endif %}>sh</option>
-                            <option value="markdown" {% if snippet.language == "markdown" %}selected{% endif %}>Markdown</option>
-                            <option value="ruby" {% if snippet.language == "ruby" %}selected{% endif %}>Ruby</option>
-                            <option value="php" {% if snippet.language == "php" %}selected{% endif %}>PHP</option>
-                            <option value="kotlin" {% if snippet.language == "kotlin" %}selected{% endif %}>Kotlin</option>
-                            <option value="scala" {% if snippet.language == "scala" %}selected{% endif %}>Scala</option>
-                            <option value="yaml" {% if snippet.language == "yaml" %}selected{% endif %}>YAML</option>
-                            <option value="ini" {% if snippet.language == "ini" %}selected{% endif %}>INI</option>
-                            <option value="docker" {% if snippet.language == "docker" %}selected{% endif %}>Dockerfile</option>
-                            <option value="r" {% if snippet.language == "r" %}selected{% endif %}>R</option>
-                            <option value="matlab" {% if snippet.language == "matlab" %}selected{% endif %}>MATLAB</option>
-                            <option value="julia" {% if snippet.language == "julia" %}selected{% endif %}>Julia</option>
-                            <option value="perl" {% if snippet.language == "perl" %}selected{% endif %}>Perl</option>
-                            <option value="lua" {% if snippet.language == "lua" %}selected{% endif %}>Lua</option>
-                            <option value="powershell" {% if snippet.language == "powershell" %}selected{% endif %}>PowerShell</option>
-                            <option value="graphql" {% if snippet.language == "graphql" %}selected{% endif %}>GraphQL</option>
-                            <option value="makefile" {% if snippet.language == "makefile" %}selected{% endif %}>Makefile</option>
-                            <option value="text" {% if snippet.language == "text" %}selected{% endif %}>Plain Text</option>
-                        </select>
+                        {{ form.language }}
                         {% if form.language.errors %}
                             <div class="text-danger small mt-1">{{ form.language.errors }}</div>
                         {% endif %}
@@ -100,14 +65,17 @@
                             </label>
                         </div>
                         <div class="form-text">Public snippets can be accessed via a shareable link</div>
+                        {% if form.is_public.errors %}
+                            <div class="text-danger small mt-1">{{ form.is_public.errors }}</div>
+                        {% endif %}
                     </div>
                     
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                         <a href="{% url 'view_snippet' snippet.pk %}" class="btn btn-secondary">
-                            <i class="fas fa-times"></i> Cancel
+                            <i class="fas fa-times" aria-hidden="true"></i> Cancel
                         </a>
                         <button type="submit" class="btn btn-warning">
-                            <i class="fas fa-save"></i> Update Snippet
+                            <i class="fas fa-save" aria-hidden="true"></i> Update Snippet
                         </button>
                     </div>
                 </form>

@@ -7,11 +7,14 @@
     <div class="col-lg-10 mx-auto">
         <div class="card">
             <div class="card-header bg-primary text-white">
-                <h3 class="mb-0"><i class="fas fa-plus-circle"></i> Add New Code Snippet</h3>
+                <h1 class="h3 mb-0"><i class="fas fa-plus-circle" aria-hidden="true"></i> Add New Code Snippet</h1>
             </div>
             <div class="card-body">
                 <form method="post">
                     {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
                     
                     <div class="mb-3">
                         <label for="{{ form.title.id_for_label }}" class="form-label">Title *</label>
@@ -23,45 +26,7 @@
                     
                     <div class="mb-3">
                         <label for="{{ form.language.id_for_label }}" class="form-label">Programming Language *</label>
-                        <select name="language" id="{{ form.language.id_for_label }}" class="form-select" required>
-                            <option value="" disabled selected>Select a language</option>
-                            <option value="markup">HTML / XML</option>
-                            <option value="css">CSS</option>
-                            <option value="javascript">JavaScript</option>
-                            <option value="typescript">TypeScript</option>
-                            <option value="jsx">JSX</option>
-                            <option value="tsx">TSX</option>
-                            <option value="python">Python</option>
-                            <option value="java">Java</option>
-                            <option value="c">C</option>
-                            <option value="cpp">C++</option>
-                            <option value="csharp">C#</option>
-                            <option value="objectivec">Objective-C</option>
-                            <option value="go">Go</option>
-                            <option value="rust">Rust</option>
-                            <option value="sql">SQL</option>
-                            <option value="json">JSON</option>
-                            <option value="bash">Bash</option>
-                            <option value="shell">Shell</option>
-                            <option value="sh">sh</option>
-                            <option value="markdown">Markdown</option>
-                            <option value="ruby">Ruby</option>
-                            <option value="php">PHP</option>
-                            <option value="kotlin">Kotlin</option>
-                            <option value="scala">Scala</option>
-                            <option value="yaml">YAML</option>
-                            <option value="ini">INI</option>
-                            <option value="docker">Dockerfile</option>
-                            <option value="r">R</option>
-                            <option value="matlab">MATLAB</option>
-                            <option value="julia">Julia</option>
-                            <option value="perl">Perl</option>
-                            <option value="lua">Lua</option>
-                            <option value="powershell">PowerShell</option>
-                            <option value="graphql">GraphQL</option>
-                            <option value="makefile">Makefile</option>
-                            <option value="text">Plain Text</option>
-                        </select>
+                        {{ form.language }}
                         {% if form.language.errors %}
                             <div class="text-danger small mt-1">{{ form.language.errors }}</div>
                         {% endif %}
@@ -100,14 +65,17 @@
                             </label>
                         </div>
                         <div class="form-text">Public snippets can be accessed via a shareable link</div>
+                        {% if form.is_public.errors %}
+                            <div class="text-danger small mt-1">{{ form.is_public.errors }}</div>
+                        {% endif %}
                     </div>
                     
                     <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                         <a href="{% url 'dashboard' %}" class="btn btn-secondary">
-                            <i class="fas fa-times"></i> Cancel
+                            <i class="fas fa-times" aria-hidden="true"></i> Cancel
                         </a>
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save"></i> Save Snippet
+                            <i class="fas fa-save" aria-hidden="true"></i> Save Snippet
                         </button>
                     </div>
                 </form>

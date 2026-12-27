@@ -6,7 +6,7 @@
 <div class="row align-items-center" style="min-height: 60vh;">
     <div class="col-lg-8 mx-auto text-center">
         <h1 class="display-3 fw-bold mb-4">
-            <i class="fas fa-code text-primary"></i> Code Snippet Repository
+            <i class="fas fa-code text-primary" aria-hidden="true"></i> Code Snippet Repository
         </h1>
         <p class="lead mb-5">
             Store, organize, and share your reusable code snippets securely. 
@@ -17,8 +17,8 @@
             <div class="col-md-4 mb-3">
                 <div class="card h-100 border-primary">
                     <div class="card-body text-center">
-                        <i class="fas fa-save fa-3x text-primary mb-3"></i>
-                        <h5 class="card-title">Store Snippets</h5>
+                        <i class="fas fa-save fa-3x text-primary mb-3" aria-hidden="true"></i>
+                        <h2 class="h5 card-title">Store Snippets</h2>
                         <p class="card-text">Save your code snippets with title, description, and tags for easy organization.</p>
                     </div>
                 </div>
@@ -26,8 +26,8 @@
             <div class="col-md-4 mb-3">
                 <div class="card h-100 border-success">
                     <div class="card-body text-center">
-                        <i class="fas fa-search fa-3x text-success mb-3"></i>
-                        <h5 class="card-title">Search & Filter</h5>
+                        <i class="fas fa-search fa-3x text-success mb-3" aria-hidden="true"></i>
+                        <h2 class="h5 card-title">Search &amp; Filter</h2>
                         <p class="card-text">Quickly find snippets by title, tag, or programming language.</p>
                     </div>
                 </div>
@@ -35,8 +35,8 @@
             <div class="col-md-4 mb-3">
                 <div class="card h-100 border-warning">
                     <div class="card-body text-center">
-                        <i class="fas fa-share-alt fa-3x text-warning mb-3"></i>
-                        <h5 class="card-title">Share & Download</h5>
+                        <i class="fas fa-share-alt fa-3x text-warning mb-3" aria-hidden="true"></i>
+                        <h2 class="h5 card-title">Share &amp; Download</h2>
                         <p class="card-text">Share snippets via public links or download them as files.</p>
                     </div>
                 </div>
@@ -46,15 +46,15 @@
         {% if not user.is_authenticated %}
         <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
             <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5">
-                <i class="fas fa-user-plus"></i> Get Started
+                <i class="fas fa-user-plus" aria-hidden="true"></i> Get Started
             </a>
             <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-5">
-                <i class="fas fa-sign-in-alt"></i> Login
+                <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login
             </a>
         </div>
         {% else %}
         <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-5">
-            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+            <i class="fas fa-tachometer-alt" aria-hidden="true"></i> Go to Dashboard
         </a>
         {% endif %}
     </div>
@@ -62,24 +62,11 @@
 
 <div class="row mt-5">
     <div class="col-lg-10 mx-auto">
-        <h3 class="text-center mb-4">Supported Languages</h3>
+        <h2 class="h3 text-center mb-4">Supported Languages</h2>
         <div class="d-flex flex-wrap justify-content-center gap-2">
-            <span class="badge bg-secondary">Python</span>
-            <span class="badge bg-secondary">JavaScript</span>
-            <span class="badge bg-secondary">Java</span>
-            <span class="badge bg-secondary">C++</span>
-            <span class="badge bg-secondary">C</span>
-            <span class="badge bg-secondary">C#</span>
-            <span class="badge bg-secondary">PHP</span>
-            <span class="badge bg-secondary">Ruby</span>
-            <span class="badge bg-secondary">Go</span>
-            <span class="badge bg-secondary">Swift</span>
-            <span class="badge bg-secondary">Kotlin</span>
-            <span class="badge bg-secondary">Rust</span>
-            <span class="badge bg-secondary">SQL</span>
-            <span class="badge bg-secondary">HTML</span>
-            <span class="badge bg-secondary">CSS</span>
-            <span class="badge bg-secondary">TypeScript</span>
+            {% for value, label in supported_languages|slice:":16" %}
+                <span class="badge bg-secondary">{{ label }}</span>
+            {% endfor %}
             <span class="badge bg-secondary">And more...</span>
         </div>
     </div>
