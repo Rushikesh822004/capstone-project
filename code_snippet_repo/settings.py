@@ -15,6 +15,7 @@ from pathlib import Path
 from django.contrib.messages import constants as message_constants
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
+from django.urls import reverse_lazy
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -51,6 +52,8 @@ if _csrf_trusted_origins:
 # Application definition
 
 INSTALLED_APPS = [
+    'unfold',
+    'unfold.contrib.filters',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -75,7 +78,7 @@ ROOT_URLCONF = 'code_snippet_repo.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -260,5 +263,118 @@ LOGGING = {
             'level': APP_LOG_LEVEL,
             'propagate': False,
         },
+    },
+}
+
+UNFOLD = {
+    'SITE_TITLE': 'CodeSnippet Admin',
+    'SITE_HEADER': 'CodeSnippet Repository',
+    'SITE_SUBHEADER': 'Administration Console',
+    'SITE_SYMBOL': 'code',
+    'SHOW_HISTORY': True,
+    'SHOW_VIEW_ON_SITE': True,
+    'DASHBOARD_CALLBACK': 'snippets.admin_dashboard.dashboard_callback',
+    'COMMAND': {
+        'search_models': True,
+        'show_history': True,
+    },
+    'COLORS': {
+        'primary': {
+            '50': '238 242 255',
+            '100': '224 231 255',
+            '200': '199 210 254',
+            '300': '165 180 252',
+            '400': '129 140 248',
+            '500': '99 102 241',
+            '600': '79 70 229',
+            '700': '67 56 202',
+            '800': '55 48 163',
+            '900': '49 46 129',
+            '950': '30 27 75',
+        },
+    },
+    'SIDEBAR': {
+        'show_search': True,
+        'command_search': True,
+        'show_all_applications': False,
+        'navigation': [
+            {
+                'title': 'Overview',
+                'separator': False,
+                'items': [
+                    {
+                        'title': 'Admin Dashboard',
+                        'icon': 'dashboard',
+                        'link': reverse_lazy('admin:index'),
+                    },
+                    {
+                        'title': 'Main Website',
+                        'icon': 'open_in_new',
+                        'link': reverse_lazy('dashboard'),
+                    },
+                ],
+            },
+            {
+                'title': 'Snippets & Verification',
+                'separator': True,
+                'items': [
+                    {
+                        'title': 'Code Snippets',
+                        'icon': 'code',
+                        'link': reverse_lazy('admin:snippets_codesnippet_changelist'),
+                        'permission': lambda request: request.user.has_perm('snippets.view_codesnippet'),
+                    },
+                    {
+                        'title': 'Snippet Test Cases',
+                        'icon': 'science',
+                        'link': reverse_lazy('admin:snippets_snippettestcase_changelist'),
+                        'permission': lambda request: request.user.has_perm('snippets.view_snippettestcase'),
+                    },
+                    {
+                        'title': 'Snippet Versions',
+                        'icon': 'history',
+                        'link': reverse_lazy('admin:snippets_snippetversion_changelist'),
+                        'permission': lambda request: request.user.has_perm('snippets.view_snippetversion'),
+                    },
+                ],
+            },
+            {
+                'title': 'Library & Bug Recall',
+                'separator': True,
+                'items': [
+                    {
+                        'title': 'Saved Snippets',
+                        'icon': 'bookmarks',
+                        'link': reverse_lazy('admin:snippets_savedsnippet_changelist'),
+                        'permission': lambda request: request.user.has_perm('snippets.view_savedsnippet'),
+                    },
+                    {
+                        'title': 'Bug Recall Notifications',
+                        'icon': 'notifications_active',
+                        'link': reverse_lazy('admin:snippets_bugrecallnotification_changelist'),
+                        'badge': 'snippets.admin_dashboard.unread_recall_badge',
+                        'permission': lambda request: request.user.has_perm('snippets.view_bugrecallnotification'),
+                    },
+                ],
+            },
+            {
+                'title': 'Users & Access',
+                'separator': True,
+                'items': [
+                    {
+                        'title': 'Users',
+                        'icon': 'group',
+                        'link': reverse_lazy('admin:auth_user_changelist'),
+                        'permission': lambda request: request.user.has_perm('auth.view_user'),
+                    },
+                    {
+                        'title': 'Groups',
+                        'icon': 'shield_person',
+                        'link': reverse_lazy('admin:auth_group_changelist'),
+                        'permission': lambda request: request.user.has_perm('auth.view_group'),
+                    },
+                ],
+            },
+        ],
     },
 }

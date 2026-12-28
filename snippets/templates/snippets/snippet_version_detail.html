@@ -10,16 +10,16 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-xl-10">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+        <div class="csr-page-header">
             <div class="min-w-0">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge text-bg-secondary">v{{ version.version_number }} (Immutable Snapshot)</span>
-                    <span class="badge bg-primary">{{ version.get_language_display }}</span>
+                    <span class="csr-badge csr-badge-neutral csr-mono-num">v{{ version.version_number }} (Immutable Snapshot)</span>
+                    <span class="csr-badge csr-badge-primary">{{ version.get_language_display }}</span>
                     {% if version.is_bug_fix %}
-                        <span class="badge text-bg-warning">Bug Fix</span>
+                        <span class="csr-badge csr-badge-warning">Bug Fix</span>
                     {% endif %}
                 </div>
-                <h1 class="h2 fw-bold text-break mb-1">{{ version.title }}</h1>
+                <h1 class="csr-page-title text-break mb-1">{{ version.title }}</h1>
                 <p class="text-muted small mb-0">
                     Recorded {{ version.created_at|date:"F d, Y \a\t h:i A" }}
                     {% if version.author %} by {{ version.author.username }}{% endif %}
@@ -27,10 +27,10 @@
             </div>
             <div class="d-flex flex-wrap gap-2">
                 <a href="{% url 'snippet_versions' snippet.pk %}" class="btn btn-outline-secondary btn-sm">
-                    <i class="fas fa-code-branch" aria-hidden="true"></i> Version History
+                    <i class="fas fa-code-branch me-1" aria-hidden="true"></i> Version History
                 </a>
                 <a href="{% url 'view_snippet' snippet.pk %}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-arrow-left" aria-hidden="true"></i> Current Snippet
+                    <i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Current Snippet
                 </a>
             </div>
         </div>

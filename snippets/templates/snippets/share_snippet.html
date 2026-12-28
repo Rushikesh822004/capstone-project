@@ -10,15 +10,15 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-xl-10">
-        <div class="alert alert-info d-flex align-items-center gap-2 mb-4" role="note">
+        <div class="alert alert-info csr-alert d-flex align-items-center gap-2 mb-4" role="note">
             <i class="fas fa-globe" aria-hidden="true"></i>
             <span>This is a publicly shared read-only snippet.</span>
         </div>
 
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div class="csr-page-header">
             <div class="min-w-0">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge bg-primary">{{ snippet.get_language_display }}</span>
+                    <span class="csr-badge csr-badge-primary">{{ snippet.get_language_display }}</span>
                     {% include 'snippets/partials/verified_badge.html' with verified=verification_summary.verified %}
                     <span class="csr-stat-pill">
                         <i class="fas fa-user" aria-hidden="true"></i> {{ snippet.user.username }}
@@ -27,35 +27,35 @@
                         <i class="far fa-clock" aria-hidden="true"></i> {{ snippet.created_at|date:"F d, Y" }}
                     </span>
                 </div>
-                <h1 class="h2 fw-bold text-break mb-0">{{ snippet.title }}</h1>
+                <h1 class="csr-page-title text-break mb-0">{{ snippet.title }}</h1>
             </div>
 
             <div class="d-flex flex-wrap gap-2">
                 <a href="{% url 'explore' %}" class="btn btn-outline-secondary btn-sm">
-                    <i class="fas fa-compass" aria-hidden="true"></i> Explore
+                    <i class="fas fa-compass me-1" aria-hidden="true"></i> Explore
                 </a>
                 {% if public_versions|length >= 2 %}
                 <a href="{% url 'public_snippet_versions' snippet.share_token %}" class="btn btn-outline-secondary btn-sm">
-                    <i class="fas fa-code-branch" aria-hidden="true"></i> History ({{ public_versions|length }})
+                    <i class="fas fa-code-branch me-1" aria-hidden="true"></i> History ({{ public_versions|length }})
                 </a>
                 {% endif %}
                 {% if user.is_authenticated %}
                     {% if is_saved_in_library and saved_entry %}
                         <a href="{% url 'view_saved_snippet' saved_entry.pk %}" class="btn btn-outline-success btn-sm">
-                            <i class="fas fa-bookmark" aria-hidden="true"></i> Saved in Library
+                            <i class="fas fa-bookmark me-1" aria-hidden="true"></i> Saved in Library
                         </a>
                     {% else %}
-                        <form method="post" action="{% url 'save_to_library' snippet.share_token %}" class="d-inline">
+                        <form method="post" action="{% url 'save_to_library' snippet.share_token %}" class="d-inline" data-loading-form>
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                            <button type="submit" class="btn btn-primary btn-sm">
+                            <button type="submit" class="btn btn-primary btn-sm" data-loading-text="Saving...">
                                 <i class="fas fa-bookmark me-1" aria-hidden="true"></i> Save to My Library
                             </button>
                         </form>
                     {% endif %}
                 {% else %}
                 <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-outline-primary btn-sm">
-                    <i class="fas fa-bookmark" aria-hidden="true"></i> Login to Save
+                    <i class="fas fa-bookmark me-1" aria-hidden="true"></i> Login to Save
                 </a>
                 {% endif %}
             </div>
@@ -93,7 +93,7 @@
                 <div class="d-flex align-items-center gap-2">
                     <span id="copyCodeFeedback" class="small" role="status" aria-live="polite"></span>
                     <button class="btn btn-sm btn-outline-light py-0 px-2" type="button" id="copyCodeBtn" data-copy-target="snippetRawCode" data-feedback-target="copyCodeFeedback">
-                        <i class="fas fa-copy" aria-hidden="true"></i> Copy Code
+                        <i class="fas fa-copy me-1" aria-hidden="true"></i> Copy Code
                     </button>
                 </div>
             </div>

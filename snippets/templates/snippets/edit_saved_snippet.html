@@ -8,22 +8,23 @@
 {% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="csr-page-header">
     <div>
-        <h1 class="h2 fw-bold mb-1">
-            <i class="fas fa-edit text-primary me-1" aria-hidden="true"></i> Edit Saved Library Copy
-        </h1>
-        <p class="text-muted small mb-0">Changes apply only to your personal library copy.</p>
+        <div class="csr-kicker mb-1">
+            <i class="fas fa-bookmark" aria-hidden="true"></i> Personal Library Copy
+        </div>
+        <h1 class="csr-page-title mb-1">Edit Saved Library Copy</h1>
+        <p class="text-muted small mb-0 text-break">Changes apply only to your personal saved copy of <strong class="text-body">{{ saved.title }}</strong>.</p>
     </div>
     <a href="{% url 'view_saved_snippet' saved.pk %}" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Saved Copy
+        <i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Back to Saved Copy
     </a>
 </div>
 
 <form method="post" data-loading-form>
     {% csrf_token %}
     {% if form.non_field_errors %}
-        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        <div class="alert alert-danger csr-alert">{{ form.non_field_errors }}</div>
     {% endif %}
 
     <div class="row g-4">
@@ -34,7 +35,7 @@
                         <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Title *</label>
                         {{ form.title }}
                         {% if form.title.errors %}
-                            <div class="text-danger small mt-1">{{ form.title.errors }}</div>
+                            <div class="csr-field-error">{{ form.title.errors }}</div>
                         {% endif %}
                     </div>
 
@@ -44,9 +45,10 @@
                             <div class="csr-editor-toolbar">
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="badge text-bg-primary" id="editorLanguageBadge">{{ saved.get_language_display }}</span>
-                                    <span id="editorMetrics">1 line &middot; 0 chars</span>
+                                    <span class="csr-mono-num" id="editorMetrics">1 line &middot; 0 chars</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
+                                    <span class="d-none d-sm-inline">Tab: indent &middot; Esc: exit editor</span>
                                     <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" id="editorWrapToggleBtn" aria-pressed="false">
                                         Wrap: Off
                                     </button>
@@ -55,7 +57,7 @@
                             {{ form.code }}
                         </div>
                         {% if form.code.errors %}
-                            <div class="text-danger small mt-1">{{ form.code.errors }}</div>
+                            <div class="csr-field-error">{{ form.code.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
@@ -64,22 +66,41 @@
 
         <div class="col-lg-4">
             <div class="card">
+                <div class="card-header py-3">
+                    <h2 class="h6 fw-semibold mb-0">
+                        <i class="fas fa-sliders-h text-primary me-1" aria-hidden="true"></i> Saved Copy Settings
+                    </h2>
+                </div>
                 <div class="card-body p-4">
                     <div class="mb-3">
                         <label for="{{ form.language.id_for_label }}" class="form-label fw-semibold">Language *</label>
                         {{ form.language }}
+                        {% if form.language.errors %}
+                            <div class="csr-field-error">{{ form.language.errors }}</div>
+                        {% endif %}
                     </div>
                     <div class="mb-3">
                         <label for="{{ form.tags.id_for_label }}" class="form-label fw-semibold">Tags</label>
                         {{ form.tags }}
+                        <div class="form-text">Separate tags with commas (e.g., algorithm, utility).</div>
+                        {% if form.tags.errors %}
+                            <div class="csr-field-error">{{ form.tags.errors }}</div>
+                        {% endif %}
                     </div>
                     <div class="mb-4">
                         <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold">Description</label>
                         {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="csr-field-error">{{ form.description.errors }}</div>
+                        {% endif %}
                     </div>
                     <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary" data-loading-text="Saving...">Save Library Copy</button>
-                        <a href="{% url 'view_saved_snippet' saved.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary" data-loading-text="Saving...">
+                            <i class="fas fa-save me-1" aria-hidden="true"></i> Save Library Copy
+                        </button>
+                        <a href="{% url 'view_saved_snippet' saved.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-1" aria-hidden="true"></i> Cancel
+                        </a>
                     </div>
                 </div>
             </div>
@@ -90,4 +111,5 @@
 
 {% block extra_js %}
 {% include 'snippets/partials/codemirror_js.html' %}
+<script src="{% static 'js/editor.js' %}"></script>
 {% endblock %}

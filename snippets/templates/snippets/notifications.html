@@ -5,41 +5,42 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-xl-10">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="csr-page-header">
             <div>
-                <h1 class="h2 fw-bold mb-1">
-                    <i class="fas fa-bell text-warning me-1" aria-hidden="true"></i> Bug Recall Notifications
-                </h1>
+                <div class="csr-kicker mb-1">
+                    <i class="fas fa-bell" aria-hidden="true"></i> Recall Inbox
+                </div>
+                <h1 class="csr-page-title mb-1">Bug Recall Notifications</h1>
                 <p class="text-muted small mb-0">
                     Alerts when authors publish bug fixes for public snippets in your library.
                 </p>
             </div>
             {% if unread_bug_recall_count > 0 %}
-            <form method="post" action="{% url 'mark_all_notifications_read' %}">
+            <form method="post" action="{% url 'mark_all_notifications_read' %}" data-loading-form>
                 {% csrf_token %}
-                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                <button type="submit" class="btn btn-outline-secondary btn-sm" data-loading-text="Marking...">
                     <i class="fas fa-check-double me-1" aria-hidden="true"></i> Mark All Read ({{ unread_bug_recall_count }})
                 </button>
             </form>
             {% endif %}
         </div>
 
-        <div class="card">
+        <div class="card overflow-hidden">
             <div class="list-group list-group-flush">
                 {% for notif in notifications %}
-                <div class="list-group-item py-3 px-3 {% if not notif.is_read %}bg-body-tertiary{% endif %}">
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div class="list-group-item py-3 px-4 {% if not notif.is_read %}bg-body-tertiary{% endif %}">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                         <div class="min-w-0">
-                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                                 {% if not notif.is_read %}
-                                    <span class="badge text-bg-danger">Unread</span>
+                                    <span class="csr-badge csr-badge-danger">Unread</span>
                                 {% else %}
-                                    <span class="badge text-bg-secondary">Read</span>
+                                    <span class="csr-badge csr-badge-neutral">Read</span>
                                 {% endif %}
                                 {% if notif.accepted_at %}
-                                    <span class="badge text-bg-success">Applied</span>
+                                    <span class="csr-badge csr-badge-success"><i class="fas fa-check" aria-hidden="true"></i> Applied</span>
                                 {% endif %}
-                                <span class="small text-muted">{{ notif.created_at|date:"M d, Y H:i" }}</span>
+                                <span class="small text-muted csr-mono-num">{{ notif.created_at|date:"M d, Y H:i" }}</span>
                             </div>
 
                             {% if notif.is_accessible %}
@@ -47,11 +48,12 @@
                                     {{ notif.source_snippet.title }} &mdash; Bug Fix v{{ notif.target_version.version_number }}
                                 </h2>
                                 {% if notif.target_version.fix_notes %}
-                                    <p class="small text-muted mb-1 text-break">{{ notif.target_version.fix_notes }}</p>
+                                    <p class="small text-muted mb-2 text-break">{{ notif.target_version.fix_notes }}</p>
                                 {% endif %}
                                 <div class="small text-muted">
-                                    Your saved copy: {% if notif.saved_snippet.saved_version %}v{{ notif.saved_snippet.saved_version.version_number }}{% else %}initial{% endif %}
-                                    &rarr; Available fix: v{{ notif.target_version.version_number }}
+                                    Your saved copy: <span class="csr-badge csr-badge-neutral">{% if notif.saved_snippet.saved_version %}v{{ notif.saved_snippet.saved_version.version_number }}{% else %}initial{% endif %}</span>
+                                    <span class="mx-1">&rarr;</span>
+                                    Available fix: <span class="csr-badge csr-badge-warning">v{{ notif.target_version.version_number }}</span>
                                 </div>
                             {% else %}
                                 <h2 class="h6 fw-semibold mb-1 text-muted">
@@ -70,9 +72,9 @@
                                 </a>
                             {% endif %}
                             {% if not notif.is_read %}
-                                <form method="post" action="{% url 'mark_notification_read' notif.pk %}" class="d-inline">
+                                <form method="post" action="{% url 'mark_notification_read' notif.pk %}" class="d-inline" data-loading-form>
                                     {% csrf_token %}
-                                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm" data-loading-text="Saving...">
                                         Mark Read
                                     </button>
                                 </form>
@@ -81,53 +83,15 @@
                     </div>
                 </div>
                 {% empty %}
-                <div class="list-group-item py-5 text-center text-muted">
-                    <i class="fas fa-check-circle fa-2x mb-2 text-success" aria-hidden="true"></i>
-                    <div>No Bug Recall notifications yet.</div>
+                <div class="list-group-item p-0 border-0">
+                    {% url 'explore' as explore_url %}
+                    {% include 'snippets/partials/empty_state.html' with icon='fa-check-circle' title='All caught up' description='No Bug Recall notifications yet. Save public snippets to receive alerts when authors publish bug fixes.' action_url=explore_url action_label='Explore Public Snippets' action_icon='fa-compass' action_btn_class='btn-outline-primary' %}
                 </div>
                 {% endfor %}
             </div>
         </div>
 
-        {% if notifications.has_other_pages %}
-        <nav aria-label="Notifications pagination" class="mt-3 mb-4">
-            <ul class="pagination justify-content-center flex-wrap gap-1 mb-0">
-                {% if notifications.has_previous %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ notifications.previous_page_number }}">
-                            <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
-                        </a>
-                    </li>
-                {% else %}
-                    <li class="page-item disabled">
-                        <span class="page-link" aria-disabled="true">
-                            <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
-                        </span>
-                    </li>
-                {% endif %}
-
-                <li class="page-item">
-                    <span class="page-link csr-page-indicator" aria-current="page">
-                        Page {{ notifications.number }} of {{ notifications.paginator.num_pages }}
-                    </span>
-                </li>
-
-                {% if notifications.has_next %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ notifications.next_page_number }}">
-                            Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                        </a>
-                    </li>
-                {% else %}
-                    <li class="page-item disabled">
-                        <span class="page-link" aria-disabled="true">
-                            Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                        </span>
-                    </li>
-                {% endif %}
-            </ul>
-        </nav>
-        {% endif %}
+        {% include 'snippets/partials/pagination.html' with page_obj=notifications aria_label='Notifications pagination' %}
     </div>
 </div>
 {% endblock %}

@@ -103,68 +103,6 @@ class SnippetForm(forms.ModelForm):
         return normalized
 
 
-class SearchByExampleForm(forms.Form):
-    example_input = forms.CharField(
-        required=False,
-        max_length=MAX_TEST_INPUT_CHARS,
-        strip=False,
-        error_messages={
-            'max_length': f'Example input cannot exceed {MAX_TEST_INPUT_CHARS:,} characters.',
-        },
-        widget=forms.Textarea(
-            attrs={
-                'class': 'form-control font-monospace',
-                'rows': 2,
-                'placeholder': 'Example input (leave blank if the snippet takes no input)',
-            }
-        ),
-        label='Example Input (Optional)',
-    )
-    example_output = forms.CharField(
-        required=True,
-        max_length=MAX_TEST_EXPECTED_CHARS,
-        strip=False,
-        error_messages={
-            'required': 'Please enter an expected output to search by example.',
-            'max_length': f'Expected output cannot exceed {MAX_TEST_EXPECTED_CHARS:,} characters.',
-        },
-        widget=forms.Textarea(
-            attrs={
-                'class': 'form-control font-monospace',
-                'rows': 2,
-                'placeholder': 'Expected output (e.g. 42 or hello world)',
-            }
-        ),
-        label='Expected Output *',
-    )
-    example_language = forms.ChoiceField(
-        required=False,
-        choices=[('', 'All Languages'), *CodeSnippet.LANGUAGE_CHOICES],
-        widget=forms.Select(attrs={'class': 'form-select'}),
-        label='Programming Language (Optional)',
-    )
-
-    def clean_example_input(self):
-        value = self.cleaned_data.get('example_input') or ''
-        if len(value) > MAX_TEST_INPUT_CHARS:
-            raise forms.ValidationError(
-                f'Example input cannot exceed {MAX_TEST_INPUT_CHARS:,} characters.'
-            )
-        return value
-
-    def clean_example_output(self):
-        value = self.cleaned_data.get('example_output') or ''
-        if len(value) > MAX_TEST_EXPECTED_CHARS:
-            raise forms.ValidationError(
-                f'Expected output cannot exceed {MAX_TEST_EXPECTED_CHARS:,} characters.'
-            )
-        if not normalize_example_text(value):
-            raise forms.ValidationError(
-                'Please enter a non-empty expected output to search by example.'
-            )
-        return value
-
-
 class SnippetTestCaseForm(forms.ModelForm):
     class Meta:
         model = SnippetTestCase

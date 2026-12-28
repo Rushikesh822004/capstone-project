@@ -8,7 +8,8 @@
         <div class="card">
             <div class="card-body p-4 p-md-5">
                 <div class="text-center mb-4">
-                    <span class="csr-brand-mark mb-3" aria-hidden="true"><i class="fas fa-sign-in-alt"></i></span>
+                    <span class="csr-brand-mark mb-3" style="width: 2.6rem; height: 2.6rem; font-size: 1rem;" aria-hidden="true"><i class="fas fa-sign-in-alt"></i></span>
+                    <div class="csr-kicker justify-content-center mb-1">Developer Access</div>
                     <h1 class="h3 fw-bold mb-1">Welcome back</h1>
                     <p class="text-muted small mb-0">Sign in to manage your snippet library.</p>
                 </div>
@@ -18,17 +19,23 @@
 
                     <div class="mb-3">
                         <label for="username" class="form-label fw-semibold">Username</label>
-                        <input type="text" name="username" class="form-control" id="username" autocomplete="username" value="{{ request.POST.username|default:'' }}" required>
+                        <div class="csr-input-icon-wrap">
+                            <i class="fas fa-user csr-input-icon" aria-hidden="true"></i>
+                            <input type="text" name="username" class="form-control" id="username" autocomplete="username" value="{{ request.POST.username|default:'' }}" required>
+                        </div>
                     </div>
 
                     <div class="mb-4">
                         <label for="password" class="form-label fw-semibold">Password</label>
-                        <input type="password" name="password" class="form-control" id="password" autocomplete="current-password" required>
+                        <div class="csr-input-icon-wrap">
+                            <i class="fas fa-lock csr-input-icon" aria-hidden="true"></i>
+                            <input type="password" name="password" class="form-control" id="password" autocomplete="current-password" required>
+                        </div>
                     </div>
 
                     <div class="d-grid">
                         <button type="submit" class="btn btn-primary btn-lg" data-loading-text="Signing in...">
-                            <i class="fas fa-unlock" aria-hidden="true"></i> Login
+                            <i class="fas fa-unlock me-1" aria-hidden="true"></i> Login
                         </button>
                     </div>
                 </form>

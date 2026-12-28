@@ -6,31 +6,34 @@
 <section class="py-4 py-lg-5">
     <div class="row align-items-center g-4 g-lg-5">
         <div class="col-lg-6">
-            <span class="csr-stat-pill mb-3">
-                <i class="fas fa-terminal text-primary" aria-hidden="true"></i> Developer Snippet Workspace
+            <span class="csr-badge csr-badge-primary mb-3">
+                <i class="fas fa-terminal" aria-hidden="true"></i> Developer Snippet Platform
             </span>
-            <h1 class="display-5 fw-bold mb-3">
-                Organize, edit, and share reusable code with confidence.
+            <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.03em; line-height: 1.12;">
+                Store, verify, and safely share reusable code snippets.
             </h1>
             <p class="lead text-muted mb-4">
-                A clean code notebook built for developers. Store multi-language snippets with tagged filtering, CodeMirror editing, UTF-8 downloads, and revocable public links.
+                Built for modern developers: 36 languages, CodeMirror editing, Safe Share secret scanning, browser-tested JS checks, Search by Example, and Bug Recall alerts.
             </p>
             <div class="d-grid gap-2 d-sm-flex">
                 {% if not user.is_authenticated %}
                 <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4">
-                    <i class="fas fa-user-plus" aria-hidden="true"></i> Get Started
+                    <i class="fas fa-user-plus me-1" aria-hidden="true"></i> Get Started
                 </a>
                 <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-4">
-                    <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Login
+                    <i class="fas fa-sign-in-alt me-1" aria-hidden="true"></i> Login
                 </a>
                 {% else %}
                 <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-4">
-                    <i class="fas fa-layer-group" aria-hidden="true"></i> Open Dashboard
+                    <i class="fas fa-layer-group me-1" aria-hidden="true"></i> Open Dashboard
                 </a>
                 <a href="{% url 'add_snippet' %}" class="btn btn-outline-secondary btn-lg px-4">
-                    <i class="fas fa-plus" aria-hidden="true"></i> New Snippet
+                    <i class="fas fa-plus me-1" aria-hidden="true"></i> New Snippet
                 </a>
                 {% endif %}
+                <a href="{% url 'explore' %}" class="btn btn-ghost btn-lg px-3">
+                    Explore Public &rarr;
+                </a>
             </div>
         </div>
 
@@ -38,7 +41,10 @@
             <div class="csr-hero-preview" aria-label="Sample code snippet preview">
                 <div class="csr-hero-preview-bar d-flex justify-content-between align-items-center">
                     <span><i class="fas fa-file-code me-1" aria-hidden="true"></i> rate_limiter.py</span>
-                    <span class="badge bg-primary">Python</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge text-bg-success">Safe Share Ready</span>
+                        <span class="badge bg-primary">Python</span>
+                    </div>
                 </div>
                 <pre><code>def build_cache_key(prefix: str, identifier: str) -> str:
     """Create a normalized rate-limit cache key."""
@@ -54,41 +60,54 @@
 
 <section class="py-4">
     <div class="row g-3 g-md-4">
-        <div class="col-md-4">
+        <div class="col-md-6 col-lg-3">
             <div class="card h-100">
                 <div class="card-body p-4">
-                    <div class="csr-stat-pill mb-3">
-                        <i class="fas fa-code text-primary" aria-hidden="true"></i> Editor
+                    <div class="csr-badge csr-badge-primary mb-3">
+                        <i class="fas fa-code" aria-hidden="true"></i> Editor
                     </div>
-                    <h2 class="h5 card-title fw-semibold">Store &amp; Edit Snippets</h2>
+                    <h2 class="h6 card-title fw-semibold">CodeMirror Workspace</h2>
                     <p class="card-text text-muted small mb-0">
-                        Write cleanly with CodeMirror line numbers, bracket matching, and tab indentation across 36 supported languages.
+                        Syntax modes, bracket matching, line metrics, and Light/Dark editor themes across 36 languages.
                     </p>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-6 col-lg-3">
             <div class="card h-100">
                 <div class="card-body p-4">
-                    <div class="csr-stat-pill mb-3">
-                        <i class="fas fa-filter text-success" aria-hidden="true"></i> Discovery
+                    <div class="csr-badge csr-badge-warning mb-3">
+                        <i class="fas fa-shield-alt" aria-hidden="true"></i> Safe Share
                     </div>
-                    <h2 class="h5 card-title fw-semibold">Fast Search &amp; Filtering</h2>
+                    <h2 class="h6 card-title fw-semibold">Pre-Share Secret Scan</h2>
                     <p class="card-text text-muted small mb-0">
-                        Find snippets instantly by title, description, language, or exact comma-delimited tags with paginated workspace navigation.
+                        Flags potential tokens, passwords, and API keys before publishing snippets via revocable UUID links.
                     </p>
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-6 col-lg-3">
             <div class="card h-100">
                 <div class="card-body p-4">
-                    <div class="csr-stat-pill mb-3">
-                        <i class="fas fa-share-alt text-info" aria-hidden="true"></i> Sharing
+                    <div class="csr-badge csr-badge-info mb-3">
+                        <i class="fas fa-flask" aria-hidden="true"></i> Discovery
                     </div>
-                    <h2 class="h5 card-title fw-semibold">Share &amp; Download</h2>
+                    <h2 class="h6 card-title fw-semibold">Search by Example</h2>
                     <p class="card-text text-muted small mb-0">
-                        Generate revocable UUID share links, copy raw code cleanly to your clipboard, or export UTF-8 source files with proper extensions.
+                        Query public snippets by expected input/output against indexed test cases without executing code.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <div class="csr-badge csr-badge-success mb-3">
+                        <i class="fas fa-code-branch" aria-hidden="true"></i> Recall
+                    </div>
+                    <h2 class="h6 card-title fw-semibold">Bug Recall &amp; Versions</h2>
+                    <p class="card-text text-muted small mb-0">
+                        Immutable snapshots, unified code diffs, and safe opt-in recall updates with one-click recovery.
                     </p>
                 </div>
             </div>

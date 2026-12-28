@@ -13,7 +13,7 @@ from django.contrib import messages
 from django.core.exceptions import SuspiciousFileOperation
 from django.db import transaction
 from django.http import Http404, HttpResponse, JsonResponse
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import content_disposition_header, url_has_allowed_host_and_scheme
@@ -220,6 +220,17 @@ def dashboard(request):
     if tag_filter:
         filter_params['tag'] = tag_filter
 
+    displayed = list(page_obj.object_list)
+    page_public = sum(1 for item in displayed if item.is_public)
+    page_tested = sum(1 for item in displayed if item.is_verified_display)
+    summary_counts = {
+        'matching_total': page_obj.paginator.count,
+        'page_count': len(displayed),
+        'page_public': page_public,
+        'page_private': len(displayed) - page_public,
+        'page_tested': page_tested,
+    }
+
     context = {
         'snippets': page_obj,
         'page_obj': page_obj,
@@ -228,8 +239,64 @@ def dashboard(request):
         'language_filter': language_filter,
         'tag_filter': tag_filter,
         'filter_querystring': urlencode(filter_params),
+        'dashboard_stats': summary_counts,
     }
     return render(request, 'snippets/dashboard.html', context)
+
+
+@require_GET
+@login_required
+def user_profile(request):
+    """Read-only user profile with snippet, library, and recent activity summaries."""
+    user = request.user
+    snippet_stats = CodeSnippet.objects.filter(user=user).aggregate(
+        total_snippets=Count('id'),
+        public_snippets=Count('id', filter=Q(is_public=True)),
+        private_snippets=Count('id', filter=Q(is_public=False)),
+        browser_tested_snippets=Count(
+            'id',
+            filter=Q(language='javascript', verified_at__isnull=False) & ~Q(verification_code_hash=''),
+        ),
+    )
+    saved_count = SavedSnippet.objects.filter(user=user).count()
+    recall_stats = BugRecallNotification.objects.filter(user=user).aggregate(
+        total_alerts=Count('id'),
+        unread_alerts=Count('id', filter=Q(is_read=False)),
+    )
+    top_languages = list(
+        CodeSnippet.objects.filter(user=user)
+        .values('language')
+        .annotate(total=Count('id'))
+        .order_by('-total', 'language')[:6]
+    )
+    lang_labels = dict(CodeSnippet.LANGUAGE_CHOICES)
+    for row in top_languages:
+        row['label'] = lang_labels.get(row['language'], row['language'])
+
+    recent_snippets = list(
+        CodeSnippet.objects.filter(user=user)
+        .only('id', 'title', 'language', 'is_public', 'updated_at', 'created_at')
+        .order_by('-updated_at')[:5]
+    )
+    recent_saved = list(
+        SavedSnippet.objects.filter(user=user)
+        .only('id', 'title', 'language', 'source_author_name', 'updated_at', 'created_at')
+        .order_by('-updated_at')[:5]
+    )
+
+    return render(
+        request,
+        'snippets/profile.html',
+        {
+            'profile_user': user,
+            'snippet_stats': snippet_stats,
+            'saved_count': saved_count,
+            'recall_stats': recall_stats,
+            'top_languages': top_languages,
+            'recent_snippets': recent_snippets,
+            'recent_saved': recent_saved,
+        },
+    )
 
 
 def _handle_safe_share_submission(request, form):

@@ -1,0 +1,188 @@
+{% extends 'snippets/base.html' %}
+
+{% block title %}User Profile - {{ profile_user.username }} - Code Snippet Repository{% endblock %}
+
+{% block content %}
+<div class="csr-page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="csr-avatar-chip" style="width: 3.25rem; height: 3.25rem; font-size: 1.05rem;" aria-hidden="true">
+            {{ profile_user.username|slice:":2" }}
+        </span>
+        <div>
+            <div class="csr-kicker mb-1">
+                <i class="fas fa-id-badge" aria-hidden="true"></i> Developer Profile
+            </div>
+            <h1 class="csr-page-title mb-1">{{ profile_user.username }}</h1>
+            <p class="text-muted small mb-0">
+                {% if profile_user.email %}{{ profile_user.email }} &middot; {% endif %}
+                Joined {{ profile_user.date_joined|date:"M d, Y" }}
+                {% if profile_user.last_login %} &middot; Last active {{ profile_user.last_login|date:"M d, Y H:i" }}{% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        {% if profile_user.is_superuser %}
+            <span class="csr-badge csr-badge-primary"><i class="fas fa-shield-alt" aria-hidden="true"></i> Superuser</span>
+        {% elif profile_user.is_staff %}
+            <span class="csr-badge csr-badge-info"><i class="fas fa-user-shield" aria-hidden="true"></i> Staff</span>
+        {% else %}
+            <span class="csr-badge csr-badge-neutral"><i class="fas fa-user" aria-hidden="true"></i> Member</span>
+        {% endif %}
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-layer-group me-1" aria-hidden="true"></i> Dashboard
+        </a>
+        <a href="{% url 'add_snippet' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1" aria-hidden="true"></i> New Snippet
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="csr-kpi-card h-100">
+            <div class="csr-kpi-icon" style="background-color: var(--csr-primary-soft); color: var(--csr-primary);" aria-hidden="true">
+                <i class="fas fa-code"></i>
+            </div>
+            <div>
+                <div class="csr-kpi-value">{{ snippet_stats.total_snippets }}</div>
+                <div class="csr-kpi-label">Owned Snippets</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="csr-kpi-card h-100">
+            <div class="csr-kpi-icon" style="background-color: var(--csr-success-soft); color: var(--csr-success);" aria-hidden="true">
+                <i class="fas fa-globe"></i>
+            </div>
+            <div>
+                <div class="csr-kpi-value">{{ snippet_stats.public_snippets }}</div>
+                <div class="csr-kpi-label">Publicly Shared ({{ snippet_stats.private_snippets }} private)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="csr-kpi-card h-100">
+            <div class="csr-kpi-icon" style="background-color: var(--csr-info-soft); color: var(--csr-info);" aria-hidden="true">
+                <i class="fas fa-bookmark"></i>
+            </div>
+            <div>
+                <div class="csr-kpi-value">{{ saved_count }}</div>
+                <div class="csr-kpi-label">Library Saves</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="csr-kpi-card h-100">
+            <div class="csr-kpi-icon" style="background-color: var(--csr-warning-soft); color: var(--csr-warning);" aria-hidden="true">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div>
+                <div class="csr-kpi-value">{{ recall_stats.unread_alerts }}</div>
+                <div class="csr-kpi-label">Unread Alerts ({{ snippet_stats.browser_tested_snippets }} tested)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header py-3">
+                <h2 class="h6 fw-semibold mb-0">
+                    <i class="fas fa-user-check text-primary me-1" aria-hidden="true"></i> Account Summary
+                </h2>
+            </div>
+            <div class="card-body p-4">
+                <dl class="row mb-3 small">
+                    <dt class="col-5 text-muted">Username</dt>
+                    <dd class="col-7 fw-medium text-break">{{ profile_user.username }}</dd>
+                    <dt class="col-5 text-muted">Email</dt>
+                    <dd class="col-7 text-break">{{ profile_user.email|default:"Not provided" }}</dd>
+                    <dt class="col-5 text-muted">Member Since</dt>
+                    <dd class="col-7">{{ profile_user.date_joined|date:"M d, Y" }}</dd>
+                    <dt class="col-5 text-muted">Bug Recall Total</dt>
+                    <dd class="col-7 csr-mono-num">{{ recall_stats.total_alerts }} notification{{ recall_stats.total_alerts|pluralize }}</dd>
+                </dl>
+
+                <h3 class="h6 fw-semibold text-muted text-uppercase small mb-2">Top Languages</h3>
+                {% if top_languages %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for item in top_languages %}
+                            <span class="csr-badge csr-badge-primary">
+                                {{ item.label }} <span class="csr-mono-num">({{ item.total }})</span>
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="small text-muted mb-0">No snippets created yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-semibold mb-0">
+                    <i class="fas fa-clock text-primary me-1" aria-hidden="true"></i> Recent Snippets
+                </h2>
+                <a href="{% url 'dashboard' %}" class="small text-decoration-none">View all</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for item in recent_snippets %}
+                <a href="{% url 'view_snippet' item.pk %}" class="list-group-item list-group-item-action py-3 px-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div class="min-w-0">
+                            <div class="fw-medium text-truncate">{{ item.title }}</div>
+                            <div class="small text-muted">
+                                {{ item.get_language_display }} &middot; Updated {{ item.updated_at|date:"M d, Y" }}
+                            </div>
+                        </div>
+                        {% if item.is_public %}
+                            <span class="csr-badge csr-badge-success">Public</span>
+                        {% else %}
+                            <span class="csr-badge csr-badge-neutral">Private</span>
+                        {% endif %}
+                    </div>
+                </a>
+                {% empty %}
+                <div class="list-group-item py-4 text-center small text-muted">
+                    No recent snippet activity yet.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-semibold mb-0">
+                    <i class="fas fa-bookmark text-info me-1" aria-hidden="true"></i> Recent Library Saves
+                </h2>
+                <a href="{% url 'my_library' %}" class="small text-decoration-none">Open library</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for saved in recent_saved %}
+                <a href="{% url 'view_saved_snippet' saved.pk %}" class="list-group-item list-group-item-action py-3 px-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div class="min-w-0">
+                            <div class="fw-medium text-truncate">{{ saved.title }}</div>
+                            <div class="small text-muted">
+                                By {{ saved.source_author_name|default:"Unknown" }} &middot; {{ saved.updated_at|date:"M d, Y" }}
+                            </div>
+                        </div>
+                        <span class="csr-badge csr-badge-primary">{{ saved.get_language_display }}</span>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="list-group-item py-4 text-center small text-muted">
+                    No saved library snippets yet.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

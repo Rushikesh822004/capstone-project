@@ -4273,6 +4273,113 @@ class AuditUsabilityAndQueryOptimizationTests(TestCase):
         self.assertEqual(page2.context['unread_bug_recall_count'], 12)
 
 
+class Phase3And4ModernizationTests(TestCase):
+    def setUp(self):
+        self.password = 'StrongPassword!2026'
+        self.user = User.objects.create_user(
+            username='modern_user',
+            email='modern@example.com',
+            password=self.password,
+        )
+        self.other_user = User.objects.create_user(
+            username='modern_other',
+            email='modern_other@example.com',
+            password=self.password,
+        )
+        self.superuser = User.objects.create_superuser(
+            username='modern_admin',
+            email='modern_admin@example.com',
+            password=self.password,
+        )
+        self.public_snippet = CodeSnippet.objects.create(
+            user=self.user,
+            title='Modern Public Util',
+            language='python',
+            code='print("modern")',
+            is_public=True,
+        )
+        self.other_private = CodeSnippet.objects.create(
+            user=self.other_user,
+            title='Hidden Other Secret Title',
+            language='python',
+            code='secret = 42',
+            is_public=False,
+        )
+        self.other_public = CodeSnippet.objects.create(
+            user=self.other_user,
+            title='Shared Community Helper',
+            language='javascript',
+            code='console.log(1);',
+            is_public=True,
+        )
+        from snippets.services.bug_recall import save_public_snippet_to_library
+
+        self.saved_copy, _ = save_public_snippet_to_library(self.user, self.other_public)
+
+    def test_profile_requires_authentication_and_displays_isolated_stats(self):
+        anon_resp = self.client.get(reverse('profile'))
+        self.assertRedirects(anon_resp, f"{reverse('login')}?next={reverse('profile')}")
+
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse('profile'))
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        self.assertIn('modern_user', html)
+        self.assertIn('modern@example.com', html)
+        self.assertIn('Modern Public Util', html)
+        self.assertIn('Shared Community Helper', html)
+        self.assertNotIn('Hidden Other Secret Title', html)
+
+    def test_edit_saved_snippet_loads_editor_js_and_renders_field_errors(self):
+        self.client.force_login(self.user)
+        edit_url = reverse('edit_saved_snippet', args=[self.saved_copy.pk])
+
+        get_resp = self.client.get(edit_url)
+        self.assertEqual(get_resp.status_code, 200)
+        self.assertContains(get_resp, 'js/editor.js')
+
+        bad_post = self.client.post(
+            edit_url,
+            {
+                'title': 'Updated Copy',
+                'language': 'invalid-lang',
+                'code': 'console.log(2);',
+                'tags': 'x' * 250,
+                'description': 'd' * 5005,
+            },
+        )
+        self.assertEqual(bad_post.status_code, 200)
+        err_html = bad_post.content.decode('utf-8')
+        self.assertIn('csr-field-error', err_html)
+        self.assertIn('Description cannot exceed', err_html)
+
+    def test_unfold_admin_pages_render_for_superuser_and_preserve_security(self):
+        login_resp = self.client.get(reverse('admin:login'))
+        self.assertEqual(login_resp.status_code, 200)
+        self.assertIn('CodeSnippet', login_resp.content.decode('utf-8'))
+
+        self.client.force_login(self.superuser)
+        admin_urls = (
+            reverse('admin:index'),
+            reverse('admin:auth_user_changelist'),
+            reverse('admin:auth_group_changelist'),
+            reverse('admin:snippets_codesnippet_changelist'),
+            reverse('admin:snippets_snippettestcase_changelist'),
+            reverse('admin:snippets_snippetversion_changelist'),
+            reverse('admin:snippets_savedsnippet_changelist'),
+            reverse('admin:snippets_bugrecallnotification_changelist'),
+        )
+        for url in admin_urls:
+            with self.subTest(admin_url=url):
+                resp = self.client.get(url)
+                self.assertEqual(resp.status_code, 200)
+
+        index_html = self.client.get(reverse('admin:index')).content.decode('utf-8')
+        self.assertIn('Total Code Snippets', index_html)
+        self.assertIn('Registered Users', index_html)
+        self.assertIn('Recent Snippet Activity', index_html)
+
+
 class os_environ_patch:
     """Small context manager to temporarily override a single os.environ key in tests."""
 

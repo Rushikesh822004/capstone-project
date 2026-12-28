@@ -90,10 +90,27 @@
         }
     }
 
+    function setButtonLoading(submitBtn, loadingText) {
+        if (!submitBtn) {
+            return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.setAttribute("aria-busy", "true");
+        submitBtn.replaceChildren();
+        var spinner = document.createElement("span");
+        spinner.className = "csr-spinner me-1";
+        spinner.setAttribute("aria-hidden", "true");
+        submitBtn.appendChild(spinner);
+        submitBtn.appendChild(document.createTextNode(loadingText));
+    }
+
     function initLoadingForms() {
         var forms = document.querySelectorAll("form[data-loading-form]");
         forms.forEach(function (form) {
             form.addEventListener("submit", function (event) {
+                if (form.dataset.confirmBypass !== "1" && form.hasAttribute("data-confirm-message")) {
+                    return;
+                }
                 if (typeof form.checkValidity === "function" && !form.checkValidity()) {
                     return;
                 }
@@ -107,10 +124,69 @@
                 var loadingText =
                     submitBtn.getAttribute("data-loading-text") || "Working...";
                 window.setTimeout(function () {
-                    submitBtn.disabled = true;
-                    submitBtn.textContent = loadingText;
+                    setButtonLoading(submitBtn, loadingText);
                 }, 0);
             });
+        });
+    }
+
+    function initConfirmModals() {
+        var modalEl = document.getElementById("csrConfirmModal");
+        if (!modalEl || typeof window.bootstrap === "undefined" || !window.bootstrap.Modal) {
+            return;
+        }
+        var modal = new window.bootstrap.Modal(modalEl);
+        var titleEl = document.getElementById("csrConfirmModalTitle");
+        var messageEl = document.getElementById("csrConfirmModalMessage");
+        var acceptBtn = document.getElementById("csrConfirmModalAccept");
+        var pendingForm = null;
+
+        document.addEventListener("submit", function (event) {
+            var form = event.target;
+            if (!form || !form.matches || !form.matches("form[data-confirm-message]")) {
+                return;
+            }
+            if (form.dataset.confirmBypass === "1") {
+                form.dataset.confirmBypass = "0";
+                return;
+            }
+            event.preventDefault();
+            pendingForm = form;
+
+            if (titleEl) {
+                titleEl.textContent = form.getAttribute("data-confirm-title") || "Confirm action";
+            }
+            if (messageEl) {
+                messageEl.textContent = form.getAttribute("data-confirm-message") || "Are you sure you want to continue?";
+            }
+            if (acceptBtn) {
+                var variant = form.getAttribute("data-confirm-variant") || "danger";
+                acceptBtn.className = "btn btn-" + variant;
+                acceptBtn.textContent = form.getAttribute("data-confirm-label") || "Confirm";
+            }
+            modal.show();
+        });
+
+        if (acceptBtn) {
+            acceptBtn.addEventListener("click", function () {
+                if (!pendingForm) {
+                    modal.hide();
+                    return;
+                }
+                var formToSubmit = pendingForm;
+                pendingForm = null;
+                formToSubmit.dataset.confirmBypass = "1";
+                modal.hide();
+                if (typeof formToSubmit.requestSubmit === "function") {
+                    formToSubmit.requestSubmit();
+                } else {
+                    formToSubmit.submit();
+                }
+            });
+        }
+
+        modalEl.addEventListener("hidden.bs.modal", function () {
+            pendingForm = null;
         });
     }
 
@@ -136,6 +212,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         initThemeToggle();
         initLoadingForms();
+        initConfirmModals();
         initSafeShareActions();
     });
 })();

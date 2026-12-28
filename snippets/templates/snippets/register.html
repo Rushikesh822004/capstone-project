@@ -8,22 +8,23 @@
         <div class="card">
             <div class="card-body p-4 p-md-5">
                 <div class="text-center mb-4">
-                    <span class="csr-brand-mark mb-3" aria-hidden="true"><i class="fas fa-user-plus"></i></span>
+                    <span class="csr-brand-mark mb-3" style="width: 2.6rem; height: 2.6rem; font-size: 1rem;" aria-hidden="true"><i class="fas fa-user-plus"></i></span>
+                    <div class="csr-kicker justify-content-center mb-1">Get Started</div>
                     <h1 class="h3 fw-bold mb-1">Create Account</h1>
-                    <p class="text-muted small mb-0">Start organizing and sharing your code snippets.</p>
+                    <p class="text-muted small mb-0">Start organizing and safely sharing your code snippets.</p>
                 </div>
 
                 <form method="post" data-loading-form>
                     {% csrf_token %}
                     {% if form.non_field_errors %}
-                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        <div class="alert alert-danger csr-alert">{{ form.non_field_errors }}</div>
                     {% endif %}
 
                     <div class="mb-3">
                         <label for="id_username" class="form-label fw-semibold">Username</label>
                         {{ form.username }}
                         {% if form.username.errors %}
-                            <div class="text-danger small mt-1">{{ form.username.errors }}</div>
+                            <div class="csr-field-error">{{ form.username.errors }}</div>
                         {% endif %}
                     </div>
 
@@ -31,7 +32,7 @@
                         <label for="id_email" class="form-label fw-semibold">Email</label>
                         {{ form.email }}
                         {% if form.email.errors %}
-                            <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                            <div class="csr-field-error">{{ form.email.errors }}</div>
                         {% endif %}
                     </div>
 
@@ -42,7 +43,7 @@
                             <div class="form-text small">{{ form.password1.help_text }}</div>
                         {% endif %}
                         {% if form.password1.errors %}
-                            <div class="text-danger small mt-1">{{ form.password1.errors }}</div>
+                            <div class="csr-field-error">{{ form.password1.errors }}</div>
                         {% endif %}
                     </div>
 
@@ -50,13 +51,13 @@
                         <label for="id_password2" class="form-label fw-semibold">Confirm Password</label>
                         {{ form.password2 }}
                         {% if form.password2.errors %}
-                            <div class="text-danger small mt-1">{{ form.password2.errors }}</div>
+                            <div class="csr-field-error">{{ form.password2.errors }}</div>
                         {% endif %}
                     </div>
 
                     <div class="d-grid">
                         <button type="submit" class="btn btn-primary btn-lg" data-loading-text="Creating account...">
-                            <i class="fas fa-user-check" aria-hidden="true"></i> Register
+                            <i class="fas fa-user-check me-1" aria-hidden="true"></i> Register
                         </button>
                     </div>
                 </form>

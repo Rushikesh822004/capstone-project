@@ -10,19 +10,19 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-xl-10">
-        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div class="csr-page-header">
             <div class="min-w-0">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge bg-primary">{{ saved.get_language_display }}</span>
-                    <span class="badge text-bg-secondary">Library Copy</span>
+                    <span class="csr-badge csr-badge-primary">{{ saved.get_language_display }}</span>
+                    <span class="csr-badge csr-badge-neutral">Library Copy</span>
                     {% if saved.saved_version %}
-                        <span class="badge text-bg-secondary">v{{ saved.saved_version.version_number }}</span>
+                        <span class="csr-badge csr-badge-neutral csr-mono-num">v{{ saved.saved_version.version_number }}</span>
                     {% endif %}
                     {% if saved.has_local_edits %}
-                        <span class="badge text-bg-info">Customized</span>
+                        <span class="csr-badge csr-badge-info">Customized</span>
                     {% endif %}
                 </div>
-                <h1 class="h2 fw-bold text-break mb-1">{{ saved.title }}</h1>
+                <h1 class="csr-page-title text-break mb-1">{{ saved.title }}</h1>
                 <p class="text-muted small mb-0">
                     Saved from {{ saved.source_author_name|default:"Public Author" }}
                     &middot; Updated {{ saved.updated_at|date:"M d, Y H:i" }}
@@ -31,30 +31,30 @@
 
             <div class="d-flex flex-wrap gap-2">
                 <a href="{% url 'my_library' %}" class="btn btn-outline-secondary btn-sm">
-                    <i class="fas fa-arrow-left" aria-hidden="true"></i> My Library
+                    <i class="fas fa-arrow-left me-1" aria-hidden="true"></i> My Library
                 </a>
                 <a href="{% url 'edit_saved_snippet' saved.pk %}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-edit" aria-hidden="true"></i> Edit Copy
+                    <i class="fas fa-edit me-1" aria-hidden="true"></i> Edit Copy
                 </a>
                 {% if saved.has_backup %}
-                <form method="post" action="{% url 'recover_saved_snippet' saved.pk %}" class="d-inline">
+                <form method="post" action="{% url 'recover_saved_snippet' saved.pk %}" class="d-inline" data-loading-form>
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-warning btn-sm">
-                        <i class="fas fa-undo" aria-hidden="true"></i> Recover Previous Version
+                    <button type="submit" class="btn btn-outline-secondary btn-sm" data-loading-text="Restoring...">
+                        <i class="fas fa-undo me-1" aria-hidden="true"></i> Recover Previous Version
                     </button>
                 </form>
                 {% endif %}
-                <form method="post" action="{% url 'remove_from_library' saved.pk %}" class="d-inline">
+                <form method="post" action="{% url 'remove_from_library' saved.pk %}" class="d-inline" data-confirm-title="Remove from My Library" data-confirm-message="Remove '{{ saved.title }}' from your saved library?" data-confirm-label="Remove" data-confirm-variant="danger">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-outline-danger btn-sm">
-                        <i class="fas fa-trash" aria-hidden="true"></i> Remove
+                        <i class="fas fa-trash me-1" aria-hidden="true"></i> Remove
                     </button>
                 </form>
             </div>
         </div>
 
         {% if active_recall_notification %}
-        <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" role="note">
+        <div class="alert alert-warning csr-alert d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" role="note">
             <div>
                 <i class="fas fa-wrench me-1" aria-hidden="true"></i>
                 <strong>Bug-fix update available (v{{ active_recall_notification.target_version.version_number }}).</strong>
@@ -67,7 +67,7 @@
             </a>
         </div>
         {% elif not saved.is_source_available %}
-        <div class="alert alert-secondary mb-4" role="note">
+        <div class="alert alert-secondary csr-alert mb-4" role="note">
             <i class="fas fa-lock me-1" aria-hidden="true"></i>
             The original snippet is currently private or unavailable. You retain your previously saved personal copy safely, and no private source changes are shown.
         </div>
@@ -98,7 +98,7 @@
                 <div class="d-flex align-items-center gap-2">
                     <span id="copyCodeFeedback" class="small" role="status" aria-live="polite"></span>
                     <button class="btn btn-sm btn-outline-light py-0 px-2" type="button" id="copyCodeBtn" data-copy-target="snippetRawCode" data-feedback-target="copyCodeFeedback">
-                        <i class="fas fa-copy" aria-hidden="true"></i> Copy Code
+                        <i class="fas fa-copy me-1" aria-hidden="true"></i> Copy Code
                     </button>
                 </div>
             </div>

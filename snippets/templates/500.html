@@ -20,25 +20,67 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
     <style>
+        :root,
+        [data-bs-theme="light"] {
+            --csr-bg: #f8fafc;
+            --csr-surface: #ffffff;
+            --csr-text: #0f172a;
+            --csr-text-muted: #475569;
+            --csr-border: #e2e8f0;
+            --csr-primary: #4f46e5;
+            --csr-danger: #b91c1c;
+            --csr-danger-soft: rgba(185, 28, 28, 0.1);
+        }
+        [data-bs-theme="dark"] {
+            --csr-bg: #070b14;
+            --csr-surface: #0f1624;
+            --csr-text: #f8fafc;
+            --csr-text-muted: #94a3b8;
+            --csr-border: #1e293b;
+            --csr-primary: #6366f1;
+            --csr-danger: #f87171;
+            --csr-danger-soft: rgba(248, 113, 113, 0.15);
+        }
         body {
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            background-color: var(--csr-bg);
+            color: var(--csr-text);
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
         main {
             flex: 1;
         }
+        .csr-500-card {
+            background-color: var(--csr-surface);
+            border: 1px solid var(--csr-border);
+            border-radius: 1rem;
+        }
+        .csr-500-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1rem;
+            background-color: var(--csr-danger-soft);
+            color: var(--csr-danger);
+            font-size: 1.35rem;
+        }
         footer {
-            padding: 1.25rem 0;
-            border-top: 1px solid var(--bs-border-color);
+            padding: 1.15rem 0;
+            background-color: var(--csr-surface);
+            border-top: 1px solid var(--csr-border);
+            color: var(--csr-text-muted);
         }
     </style>
 </head>
-<body class="bg-body-tertiary">
-    <nav class="navbar bg-body border-bottom" aria-label="Main navigation">
+<body>
+    <nav class="navbar border-bottom" style="background-color: var(--csr-surface);" aria-label="Main navigation">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="/">
-                <i class="fas fa-code text-primary me-1" aria-hidden="true"></i> CodeSnippet
+            <a class="navbar-brand fw-bold" style="color: var(--csr-text);" href="/">
+                <i class="fas fa-code me-1" style="color: var(--csr-primary);" aria-hidden="true"></i> CodeSnippet
             </a>
         </div>
     </nav>
@@ -46,18 +88,18 @@
     <main id="main-content" class="container py-5" tabindex="-1">
         <div class="row justify-content-center">
             <div class="col-md-8 col-lg-6">
-                <div class="card border-danger shadow-sm">
-                    <div class="card-header py-3">
-                        <h1 class="h4 fw-semibold mb-0">
-                            <i class="fas fa-exclamation-triangle text-danger me-1" aria-hidden="true"></i> Unexpected Server Error (500)
-                        </h1>
-                    </div>
-                    <div class="card-body p-4">
-                        <p class="text-muted mb-4">
+                <div class="card csr-500-card border-danger shadow-sm">
+                    <div class="card-body p-4 p-md-5 text-center">
+                        <div class="csr-500-icon mb-3" aria-hidden="true">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="small fw-semibold text-uppercase mb-2" style="color: var(--csr-danger); letter-spacing: 0.06em;">HTTP 500</div>
+                        <h1 class="h3 fw-bold mb-2">Unexpected Server Error (500)</h1>
+                        <p class="mb-4" style="color: var(--csr-text-muted);">
                             Something went wrong on our end while processing your request. Please try again later.
                         </p>
-                        <a href="/" class="btn btn-primary">
-                            <i class="fas fa-home" aria-hidden="true"></i> Go to Home
+                        <a href="/" class="btn btn-primary" style="background-color: var(--csr-primary); border-color: var(--csr-primary);">
+                            <i class="fas fa-home me-1" aria-hidden="true"></i> Go to Home
                         </a>
                     </div>
                 </div>
@@ -65,9 +107,9 @@
         </div>
     </main>
 
-    <footer class="bg-body text-muted small">
+    <footer class="small">
         <div class="container text-center">
-            <p class="mb-0">&copy; 2025 Code Snippet Repository &middot; Built with Django &amp; Bootstrap</p>
+            <p class="mb-0">&copy; 2026 Code Snippet Repository &middot; Built with Django &amp; Bootstrap</p>
         </div>
     </footer>
 </body>

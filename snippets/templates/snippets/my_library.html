@@ -3,18 +3,24 @@
 {% block title %}My Library - Code Snippet Repository{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+<div class="csr-page-header">
     <div>
-        <h1 class="h2 fw-bold mb-1">
-            <i class="fas fa-bookmark text-primary me-1" aria-hidden="true"></i> My Library
-        </h1>
+        <div class="csr-kicker mb-1">
+            <i class="fas fa-bookmark" aria-hidden="true"></i> Saved Collection
+        </div>
+        <h1 class="csr-page-title mb-1">My Library</h1>
         <p class="text-muted small mb-0">
             Personal copies of public snippets you saved. Updates never overwrite your copy automatically.
         </p>
     </div>
-    <a href="{% url 'explore' %}" class="btn btn-outline-primary btn-sm">
-        <i class="fas fa-compass me-1" aria-hidden="true"></i> Explore Public Snippets
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'explore' %}" class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-compass me-1" aria-hidden="true"></i> Explore Public Snippets
+        </a>
+        <a href="{% url 'notifications' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-bell me-1" aria-hidden="true"></i> Recall Alerts
+        </a>
+    </div>
 </div>
 
 <div class="card mb-4">
@@ -22,7 +28,10 @@
         <form method="get" class="row g-2 align-items-center" role="search" aria-label="Filter saved snippets">
             <div class="col-md-6">
                 <label for="librarySearch" class="visually-hidden">Search saved library snippets</label>
-                <input type="text" id="librarySearch" name="search" class="form-control" placeholder="Search saved snippets..." value="{{ search_query }}">
+                <div class="csr-input-icon-wrap">
+                    <i class="fas fa-search csr-input-icon" aria-hidden="true"></i>
+                    <input type="text" id="librarySearch" name="search" class="form-control" placeholder="Search saved snippets..." value="{{ search_query }}">
+                </div>
             </div>
             <div class="col-md-4">
                 <label for="libraryLanguage" class="visually-hidden">Filter by language</label>
@@ -34,12 +43,17 @@
                 </select>
             </div>
             <div class="col-md-2 d-grid">
-                <button type="submit" class="btn btn-primary">Filter</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-filter me-1" aria-hidden="true"></i> Filter
+                </button>
             </div>
             {% if search_query or language_filter %}
-            <div class="col-12 pt-1">
+            <div class="col-12 pt-1 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="small text-muted">
+                    Showing <strong class="text-body csr-mono-num">{{ saved_snippets.paginator.count }}</strong> saved item{{ saved_snippets.paginator.count|pluralize }}
+                </span>
                 <a href="{% url 'my_library' %}" class="btn btn-sm btn-outline-secondary">
-                    <i class="fas fa-times" aria-hidden="true"></i> Clear Filters
+                    <i class="fas fa-times me-1" aria-hidden="true"></i> Clear Filters
                 </a>
             </div>
             {% endif %}
@@ -51,15 +65,15 @@
     {% for saved in saved_snippets %}
     <div class="col-md-6 col-lg-4 mb-4">
         <div class="card snippet-card h-100">
-            <div class="card-body d-flex flex-column">
-                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-                    <span class="badge bg-primary">{{ saved.get_language_display }}</span>
+            <div class="card-body d-flex flex-column p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <span class="csr-badge csr-badge-primary">{{ saved.get_language_display }}</span>
                     <div class="d-flex flex-wrap gap-1">
                         {% if saved.saved_version %}
-                            <span class="badge text-bg-secondary">v{{ saved.saved_version.version_number }}</span>
+                            <span class="csr-badge csr-badge-neutral csr-mono-num">v{{ saved.saved_version.version_number }}</span>
                         {% endif %}
                         {% if saved.has_local_edits %}
-                            <span class="badge text-bg-info">Customized</span>
+                            <span class="csr-badge csr-badge-info">Customized</span>
                         {% endif %}
                     </div>
                 </div>
@@ -70,16 +84,16 @@
                     </a>
                 </h2>
                 <p class="small text-muted mb-2">
-                    Source author: {{ saved.source_author_name|default:"Unknown" }}
+                    Source author: <strong class="text-body">{{ saved.source_author_name|default:"Unknown" }}</strong>
                     {% if not saved.is_source_available %}
                         &middot; <span class="text-warning-emphasis">Source unavailable / private</span>
                     {% endif %}
                 </p>
 
                 {% if saved.active_recall_notification %}
-                    <div class="alert alert-warning py-2 px-2 small mb-2" role="note">
+                    <div class="alert alert-warning csr-alert py-2 px-3 small mb-3" role="note">
                         <i class="fas fa-wrench me-1" aria-hidden="true"></i>
-                        Bug-fix v{{ saved.active_recall_notification.target_version.version_number }} available.
+                        Bug-fix <strong>v{{ saved.active_recall_notification.target_version.version_number }}</strong> available.
                         <a href="{% url 'review_bug_fix_update' saved.active_recall_notification.pk %}" class="alert-link">Review Diff</a>
                     </div>
                 {% endif %}
@@ -88,13 +102,13 @@
                     <p class="card-text small text-muted text-break mb-3">{{ saved.description|truncatewords:15 }}</p>
                 {% endif %}
                 <p class="card-text mt-auto mb-0 small text-muted">
-                    Saved {{ saved.created_at|date:"M d, Y" }}
+                    <i class="far fa-clock me-1" aria-hidden="true"></i> Saved {{ saved.created_at|date:"M d, Y" }}
                 </p>
             </div>
-            <div class="card-footer bg-transparent border-top d-flex flex-wrap gap-1">
+            <div class="card-footer bg-transparent border-top px-4 py-3 d-flex flex-wrap gap-2">
                 <a href="{% url 'view_saved_snippet' saved.pk %}" class="btn btn-sm btn-outline-primary flex-grow-1">Open</a>
                 <a href="{% url 'edit_saved_snippet' saved.pk %}" class="btn btn-sm btn-outline-secondary">Edit Copy</a>
-                <form method="post" action="{% url 'remove_from_library' saved.pk %}" class="d-inline">
+                <form method="post" action="{% url 'remove_from_library' saved.pk %}" class="d-inline" data-confirm-title="Remove from My Library" data-confirm-message="Remove '{{ saved.title }}' from your saved library? Your original author copy (if any) will not be affected." data-confirm-label="Remove" data-confirm-variant="danger">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Remove {{ saved.title }} from library" title="Remove">
                         <i class="fas fa-trash" aria-hidden="true"></i>
@@ -105,60 +119,16 @@
     </div>
     {% empty %}
     <div class="col-12">
-        <div class="card">
-            <div class="card-body py-5 text-center">
-                {% if search_query or language_filter %}
-                    <h2 class="h5 fw-semibold mb-2">No saved snippets found</h2>
-                    <p class="text-muted small mb-3">No saved snippets in your library match your current search or filter criteria.</p>
-                    <a href="{% url 'my_library' %}" class="btn btn-outline-secondary btn-sm">Clear Filters</a>
-                {% else %}
-                    <h2 class="h5 fw-semibold mb-2">Your library is empty</h2>
-                    <p class="text-muted small mb-3">Save public snippets from Explore to keep personal editable copies and receive bug-fix recall alerts.</p>
-                    <a href="{% url 'explore' %}" class="btn btn-primary btn-sm">Explore Public Snippets</a>
-                {% endif %}
-            </div>
-        </div>
+        {% url 'my_library' as library_url %}
+        {% url 'explore' as explore_url %}
+        {% if search_query or language_filter %}
+            {% include 'snippets/partials/empty_state.html' with icon='fa-search' title='No saved snippets found' description='No saved snippets in your library match your current search or filter criteria.' action_url=library_url action_label='Clear Filters' action_icon='fa-times' action_btn_class='btn-outline-secondary' %}
+        {% else %}
+            {% include 'snippets/partials/empty_state.html' with icon='fa-bookmark' title='Your library is empty' description='Save public snippets from Explore to keep personal editable copies and receive bug-fix recall alerts.' action_url=explore_url action_label='Explore Public Snippets' action_icon='fa-compass' action_btn_class='btn-primary' %}
+        {% endif %}
     </div>
     {% endfor %}
 </div>
 
-{% if saved_snippets.has_other_pages %}
-<nav aria-label="My Library pagination" class="mt-2 mb-4">
-    <ul class="pagination justify-content-center flex-wrap gap-1 mb-0">
-        {% if saved_snippets.has_previous %}
-            <li class="page-item">
-                <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ saved_snippets.previous_page_number }}">
-                    <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
-                </a>
-            </li>
-        {% else %}
-            <li class="page-item disabled">
-                <span class="page-link" aria-disabled="true">
-                    <i class="fas fa-chevron-left" aria-hidden="true"></i> Previous
-                </span>
-            </li>
-        {% endif %}
-
-        <li class="page-item">
-            <span class="page-link csr-page-indicator" aria-current="page">
-                Page {{ saved_snippets.number }} of {{ saved_snippets.paginator.num_pages }}
-            </span>
-        </li>
-
-        {% if saved_snippets.has_next %}
-            <li class="page-item">
-                <a class="page-link" href="?{% if filter_querystring %}{{ filter_querystring }}&amp;{% endif %}page={{ saved_snippets.next_page_number }}">
-                    Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                </a>
-            </li>
-        {% else %}
-            <li class="page-item disabled">
-                <span class="page-link" aria-disabled="true">
-                    Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
-                </span>
-            </li>
-        {% endif %}
-    </ul>
-</nav>
-{% endif %}
+{% include 'snippets/partials/pagination.html' with page_obj=saved_snippets filter_querystring=filter_querystring aria_label='My Library pagination' %}
 {% endblock %}
